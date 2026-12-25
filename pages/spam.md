@@ -51,7 +51,7 @@ spam verify example
 
 Read the plan from the first command before running the second. `--key` accepts an Ed25519 public key: 32 binary bytes or 64 lowercase hexadecimal digits with an optional final LF. The file should have one hard link, belong to the caller or root, and not be writable by group or others. The path may not traverse symbolic links or `..` components.
 
-If the package needs a local library, add `--with ./library.slpkg`. You can repeat the option. All explicitly supplied archives, including unused ones, are verified with the same key. SPAM does not automatically scan neighbouring files. `--with-optional` includes optional dependencies.
+If the package needs a local library, add `--with ./library.slpkg`. You can repeat the option. All explicitly supplied archives, including unused ones, are verified with the same key. SPAM does not automatically scan neighboring files. `--with-optional` includes optional dependencies.
 
 ### Checking dependencies
 

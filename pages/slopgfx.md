@@ -34,7 +34,7 @@ Drag the title bar to move a window, or the white bottom-right corner to resize 
 
 ## Terminal and Polish characters
 
-`slopgfx desktop terminal terminal` opens two separate PTY sessions. `exit` or `Ctrl-D` on an empty line closes the current terminal. `Shift-Page Up` and `Shift-Page Down` scroll through up to 256 lines of screen history. Typing returns to the current output.
+`slopgfx desktop terminal terminal` opens two separate PTY sessions. `exit` or `Ctrl-D` on an empty line closes the current terminal. `Shift-Page Up` and `Shift-Page Down` scroll through up to 256 lines of screen history. Typing brings you back to the live output.
 
 Use right Alt with `a c e l n o s x z` to type `ą ć ę ł ń ó ś ź ż`. Shift produces uppercase letters. Try `echo Łódź`. Characters outside the supported set may appear as `?`. The terminal does not compose double-width characters.
 
