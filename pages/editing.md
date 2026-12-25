@@ -72,7 +72,7 @@ Test examples in the image they refer to. For variable results such as PIDs and 
 
 ## File names
 
-Use lowercase letters `a`–`z`, digits, `_`, and `-`. Start with a letter or digit. `index.md` is the home page, and `all.html` is generated automatically. Keep all `.md` files directly in `pages/`. Titles and body text may contain Unicode characters.
+Use lowercase letters `a`–`z`, digits, `_`, and `-`. Start with a letter or digit. `index.md` is the home page, and the name `all` is reserved for the generated page index (`all.html`). Keep all `.md` files directly in `pages/`. Titles and body text may contain Unicode characters.
 
 ## Example page
 

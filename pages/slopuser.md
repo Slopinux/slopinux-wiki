@@ -1,6 +1,6 @@
 # Users and login
 
-`slopuser` and `passwd` manage accounts. It is easiest to practise on a copy of a [[installation|virtual disk]]. Changes in Live disappear after power-off; in `make run`, the `slopuser` tool is not installed.
+`slopuser` and `passwd` manage accounts. It is easiest to practice on a copy of a [[installation|virtual disk]]. Changes in Live disappear after power-off; in `make run`, the `slopuser` tool is not installed.
 
 [[#creating-an-account]] · [[#changing-a-password-and-locking]] · [[#login-incorrect]] · [[#check-and-repair]] · [[#rescue-mode]]
 
