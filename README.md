@@ -1,7 +1,13 @@
 # Slopinux Wiki
 
-Treść polskiej wiki Slopinuksa i jej motyw. Generator `slopwiki` znajduje się
-w sąsiednim katalogu `../slopwiki/`. Wymagany jest Python 3.10+.
+Treść polskiej wiki Slopinuksa i jej motyw. Licencja: [MIT](LICENSE).
+
+Chcesz poprawić artykuł? Zrób fork tego repozytorium, wprowadź zmiany u siebie
+i otwórz pull request do `Slopinux/slopinux-wiki` na gałąź `main`.
+[Instrukcja krok po kroku](pages/edycja.md).
+
+Do lokalnego podglądu potrzebujesz Pythona 3.10+, `make` i generatora
+[slopwiki](https://github.com/Slopinux/slopwiki) w sąsiednim katalogu `../slopwiki/`.
 
 W katalogu `slopinux-wiki/` uruchom:
 
