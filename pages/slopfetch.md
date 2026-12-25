@@ -1,8 +1,8 @@
 # slopfetch
 
-`slopfetch` wyświetla informacje o uruchomionym systemie, korzystając z plików, zmiennych środowiska i wywołań jądra. Jest dostępny m.in. w [[live|Live]] i na [[instalacja|obrazie dyskowym]].
+`slopfetch` displays information about the running system using files, environment variables, and kernel calls. It is available in [[live|Live]] and on the [[installation|disk image]], among others.
 
-## Użycie
+## Usage
 
 ```sh
 slopfetch
@@ -10,27 +10,27 @@ slopfetch --no-logo --no-color
 slopfetch --version
 ```
 
-`--no-logo` pomija grafikę tekstową. `--color` wymusza kolory ANSI także przy przekierowaniu, `--no-color` je wyłącza. Domyślnie kolor jest używany na terminalu, jeśli `NO_COLOR` nie ma niepustej wartości. Nieznana opcja zwraca kod 2.
+`--no-logo` skips the text graphic. `--color` forces ANSI colors even when redirected, and `--no-color` disables them. By default, color is used on a terminal if `NO_COLOR` does not have a non-empty value. An unknown option exits with status 2.
 
-## Interpretacja pól
+## Interpreting the fields
 
-| Pole | Źródło i znaczenie |
+| Field | Source and meaning |
 |---|---|
-| `OS` | `PRETTY_NAME` lub `NAME` w `/etc/os-release` albo `/usr/lib/os-release`; w razie braku nazwa zastępcza |
-| `Host`, `Kernel` | Nazwa maszyny i wydanie uruchomionego jądra według `uname` |
-| `Uptime` | Czas od rozruchu według `/proc/uptime` |
-| `Memory` | `MemTotal` i `MemAvailable` z `/proc/meminfo`, ewentualnie `MemFree` |
-| `CPU` | Dane procesora z `/proc/cpuinfo`; w QEMU dotyczą modelu widocznego w gościu |
-| `Disk` | Użycie systemu plików zawierającego `/`, obliczone przez `statfs` |
-| `User`, `Shell` | Nazwa użytkownika z bazy dla UID, powłoka m.in. z `$SHELL` |
-| `Terminal` | Wartość `$TERM` lub informacja o dostępności terminala |
+| `OS` | `PRETTY_NAME` or `NAME` in `/etc/os-release` or `/usr/lib/os-release`; a fallback name otherwise |
+| `Host`, `Kernel` | Machine name and running kernel release from `uname` |
+| `Uptime` | Time since boot from `/proc/uptime` |
+| `Memory` | `MemTotal` and `MemAvailable` from `/proc/meminfo`, or `MemFree` |
+| `CPU` | Processor data from `/proc/cpuinfo`; under QEMU, it reflects the model visible to the guest |
+| `Disk` | Usage of the filesystem containing `/`, calculated with `statfs` |
+| `User`, `Shell` | User name from the account database for the UID, and shell from `$SHELL`, among other sources |
+| `Terminal` | Value of `$TERM`, or terminal availability information |
 
-`n/a` lub `unknown` może oznaczać brak pliku źródłowego albo niezrozumiały format. Bajty poza drukowalnym ASCII są zastępowane znakiem `?`. Jeśli nazwa wyświetla się z pytajnikami, porównaj wynik z `uname -n`.
+`n/a` or `unknown` may mean the source file is missing or its format is unrecognized. Bytes outside printable ASCII are replaced with `?`. If a name is displayed with question marks, compare the output with `uname -n`.
 
-## Dlaczego liczba pakietów różni się od spam list
+## Why the package count differs from spam list
 
-Pole `Packages` liczy obiekty o nazwach odpowiadających sumom SHA-256 w `/var/lib/spam/store`, a w razie braku magazynu systemowego w `$HOME/.local/share/spam/store`. Magazyn może zawierać wiele wersji oraz zależności użyte jedynie do budowania. Usunięcie programu z profilu nie usuwa automatycznie obiektu.
+The `Packages` field counts objects with names matching SHA-256 sums in `/var/lib/spam/store`, or in `$HOME/.local/share/spam/store` when there is no system store. The store may contain multiple versions and dependencies used only at build time. Removing a program from a profile does not automatically remove its object.
 
-Do ustalenia, co jest zainstalowane w konkretnym [[spam#zakres-i-profil|profilu]], użyj `spam list` i `spam list --system`. Do zgłoszenia błędu wystarczy zwykle `slopfetch --no-logo --no-color`; przed udostępnieniem usuń dane identyfikujące użytkownika i maszynę.
+To determine what is installed in a particular [[spam#scope-and-profile|profile]], use `spam list` and `spam list --system`. For a bug report, `slopfetch --no-logo --no-color` is usually enough; remove user- and machine-identifying data before sharing it.
 
-Źródła: [opis pól i ograniczeń slopfetch](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/slopfetch/README.md), `slopfetch/`.
+Sources: [slopfetch fields and limits](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/slopfetch/README.md), `slopfetch/`.

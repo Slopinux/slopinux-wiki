@@ -1,29 +1,29 @@
-# Pierwsze kroki
-index Strona główna
-budowanie Budowanie
-uruchamianie QEMU
+# Getting started
+index Home
+building Building
+running QEMU
 live Slopinux Live
-instalacja Instalacja
-diagnostyka Diagnostyka
+installation Installation
+diagnostics Diagnostics
 
-# Administracja
-slopuser Konta i logowanie
-slopinit Usługi
-sloplog Dziennik
-slopnet Sieć
-spam Pakiety
-repozytoria Repozytoria
+# Administration
+slopuser Accounts and login
+slopinit Services
+sloplog Journal
+slopnet Network
+spam Packages
+repositories Repositories
 
-# Praca w systemie
-slopsh Powłoka
-skrypty Skrypty
-slopbox Narzędzia
-slopgfx Pulpit
+# Using the system
+slopsh Shell
+scripts Scripts
+slopbox Tools
+slopgfx Desktop
 slopfetch slopfetch
 
-# Rozwój
-architektura
+# Development
+architecture
 sloplibc
 slopcc
-testowanie
-edycja
+testing
+editing

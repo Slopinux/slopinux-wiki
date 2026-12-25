@@ -38,10 +38,10 @@ class SiteTest(unittest.TestCase):
         self.assertIn("landscape.svg", files)
         docs = {name: Document(data) for name, data in files.items() if name.endswith(".html")}
         expected = {p.stem + ".html" for p in Path("pages").glob("*.md")}
-        self.assertEqual(set(docs), expected | {"indeks.html"})
+        self.assertEqual(set(docs), expected | {"all.html"})
         self.assertIn("index.html", docs)
         for name, doc in docs.items():
-            self.assertIn(name, docs["indeks.html"].urls)
+            self.assertIn(name, docs["all.html"].urls)
             self.assertEqual(len(doc.ids), len(set(doc.ids)))
             for url in doc.urls:
                 if url.startswith(("https://", "http://")):

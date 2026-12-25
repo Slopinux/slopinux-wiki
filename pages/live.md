@@ -1,12 +1,12 @@
 # Slopinux Live
 
-Live to system uruchamiany z obrazu ISO do pamięci RAM. Zawiera tekstową konsolę roota, pulpit z terminalem, [[slopfetch]], [[slopuser]] i [[spam]]. Po wyłączeniu tracisz zmiany zapisane w pamięci.
+Live is a system booted from an ISO image into RAM. It provides a root text console, a desktop with a terminal, [[slopfetch]], [[slopuser]], and [[spam]]. When you power it off, changes stored in RAM are lost.
 
-> Każdy z dostępem do konsoli może uzyskać roota bez hasła. Do prób użyj prywatnej maszyny wirtualnej bez dysku. Live nie montuje automatycznie dysków, ale root może zapisywać na widocznych urządzeniach.
+> Anyone with console access can obtain root without a password. Use a private virtual machine without a disk for experiments. Live does not mount disks automatically, but root can write to visible devices.
 
-## Budowanie i start
+## Building and starting
 
-Na hoście przygotuj [[budowanie#slopboot|SlopBoot]], narzędzia do obrazów UEFI oraz [[budowanie#jądro-i-moduły|moduły wybranego jądra]]. Poniższe polecenie zakłada, że OVMF znajduje się pod ścieżką używaną w projekcie. Jeśli host przechowuje firmware gdzie indziej, popraw argument `-bios`.
+On the host, prepare [[building#slopboot|SlopBoot]], UEFI image tools, and [[building#kernel-and-modules|the selected kernel modules]]. The command below assumes OVMF is at the path used in the project. If your host stores the firmware elsewhere, change the `-bios` argument.
 
 ```sh
 make live-iso
@@ -14,33 +14,33 @@ qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd \
     -nic none -cdrom build/slopinux-live.iso
 ```
 
-Okno QEMU pokazuje menu SlopBoot. Klawisze działają po przekazaniu oknu fokusu.
+The QEMU window shows the SlopBoot menu. Keys work after the window receives focus.
 
-| Klawisz | Działanie |
+| Key | Action |
 |---|---|
-| `T`, `Enter` lub 8 sekund oczekiwania | Powłoka na `tty1` |
-| `V` | Tryb tekstowy z pełniejszymi komunikatami jądra |
-| `G` | [[slopgfx|Pulpit]] z terminalem działającym z UID 65534 |
+| `T`, `Enter`, or 8 seconds | Shell on `tty1` |
+| `V` | Text mode with fuller kernel messages |
+| `G` | [[slopgfx|Desktop]] with a terminal running under UID 65534 |
 
-## Pierwsze polecenia
+## First commands
 
-W konsoli tekstowej uruchom `slopfetch`, `id`, `ls /bin` i `slopctl list`. W terminalu graficznym porównaj wynik `id` z wynikiem z `tty1`. Aby wrócić z pulpitu do konsoli roota, użyj `F2` lub `Esc`. System wyłącz przez `slopctl poweroff` w konsoli roota.
+On the text console, run `slopfetch`, `id`, `ls /bin`, and `slopctl list`. In the graphical terminal, compare the `id` output with that from `tty1`. To return from the desktop to the root console, use `F2` or `Esc`. Shut down with `slopctl poweroff` on the root console.
 
-Przykład uruchamia QEMU bez karty sieciowej. Live nie konfiguruje sieci automatycznie. Obecność `slopnet` w `/bin` nie świadczy o załadowaniu sterownika karty. Jeśli potrzebujesz gotowego NAT i DNS, wybierz [[uruchamianie#pierwsza-sesja|make run]].
+The example starts QEMU without a network card. Live does not configure networking automatically. The presence of `slopnet` in `/bin` does not mean a card driver has been loaded. If you need ready-made NAT and DNS, choose [[running#first-session|make run]].
 
-## Powrót do konsoli po wybraniu grafiki
+## Returning to the console after choosing graphics
 
-Pulpit wymaga klawiatury, myszy zgłaszającej przesunięcia względne i bufora obrazu XRGB o głębi 32 bitów. Live czeka na urządzenia wejściowe do czterech sekund. Przy niepowodzeniu pozostaje w trybie tekstowym. Po podłączeniu urządzeń spróbuj na `tty1`:
+The desktop needs a keyboard, a mouse reporting relative motion, and a 32-bit XRGB framebuffer. Live waits up to four seconds for input devices. If they fail, it stays in text mode. After connecting devices, try on `tty1`:
 
 ```sh
 slopgfx info
 slopgfx desktop --live terminal
 ```
 
-## UEFI i nośniki
+## UEFI and media
 
-Obsługiwane jest UEFI x86-64 z wyłączonym Secure Boot. Obraz zawiera partycję EFI; samo wypakowanie plików ISO na pendrive jej nie przeniesie. Projekt sprawdza rozruch w QEMU z OVMF. Start na fizycznym sprzęcie pozostaje eksperymentalny i wymaga m.in. odpowiednich sterowników klawiatury w jądrze.
+UEFI x86-64 with Secure Boot disabled is supported. The image contains an EFI partition; simply copying the ISO files to a USB drive will not carry it over. The project tests boot in QEMU with OVMF. Booting on physical hardware remains experimental and requires, among other things, suitable keyboard drivers in the kernel.
 
-Live nie zawiera instalatora. Do instalacji w QEMU służy osobny obraz `slopinux.iso` opisany w [[instalacja|przewodniku instalacji]].
+Live does not include the installer. To install in QEMU, use the separate `slopinux.iso` image described in the [[installation|installation guide]].
 
-Źródła: [skrypty sesji Live](https://github.com/Slopinux/slopinux/tree/1a2d7274/config/slop/live), `scripts/stage10.py`, `scripts/tests/live-iso-test.py`, `README.md` (Slopinux Live).
+Sources: [Live session scripts](https://github.com/Slopinux/slopinux/tree/1a2d7274/config/slop/live), `scripts/stage10.py`, `scripts/tests/live-iso-test.py`, `README.md` (Slopinux Live).

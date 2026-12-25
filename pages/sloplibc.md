@@ -1,29 +1,29 @@
 # sloplibc
 
-sloplibc dostarcza kod startowy, funkcje biblioteki C i interfejs do jądra Linux x86-64. Publiczne nagłówki są w `sloplibc/include/`. Zanim przeniesiesz program, sprawdź w nich potrzebne deklaracje oraz opis zachowania użytych funkcji.
+sloplibc provides startup code, C library functions, and the Linux x86-64 kernel interface. Public headers are in `sloplibc/include/`. Before porting a program, check those headers for required declarations and the behavior of the functions you use.
 
-## Od startu do main
+## From startup to main
 
-Po załadowaniu programu jądro przekazuje sterowanie do `_start`. Kod startowy odczytuje argumenty, środowisko i wektor pomocniczy, przygotowuje bibliotekę i wywołuje `main`. Powrót z `main` prowadzi przez zakończenie biblioteki, w tym opróżnianie strumieni. `_exit` kończy proces bez standardowej obsługi `exit`.
+After loading a program, the kernel transfers control to `_start`. The startup code reads arguments, the environment, and the auxiliary vector, prepares the library, and calls `main`. Returning from `main` goes through library shutdown, including flushing streams. `_exit` terminates the process without the standard `exit` handling.
 
-Do własnego programu dołączaj nagłówki publiczne, np. `<stdio.h>` i `<unistd.h>`. Sterownik [[slopcc|cc]] dobiera `start.o` i `libsloplibc.a`. Przy pracy w źródłach Slopinuksa korzystaj z istniejących reguł komponentu, aby pozostała dostępna mapa linkowania.
+Include public headers in your own program, for example `<stdio.h>` and `<unistd.h>`. The [[slopcc|cc]] driver selects `start.o` and `libsloplibc.a`. When working in the Slopinux sources, use the component's existing rules so the linker map remains available.
 
-## Interfejsy
+## Interfaces
 
-| Nagłówek | Przykładowe zastosowanie |
+| Header | Example use |
 |---|---|
-| `stdio.h` | Formatowanie `printf`, `snprintf`, operacje na strumieniach |
-| `stdlib.h`, `string.h` | Pamięć dynamiczna, środowisko, porównywanie i kopiowanie danych |
-| `unistd.h`, `fcntl.h` | Deskryptory, procesy, potoki, `execve` |
-| `sys/wait.h`, `signal.h`, `poll.h` | Oczekiwanie na procesy i zdarzenia |
-| `dirent.h`, `sys/stat.h` | Odczyt katalogów i metadanych |
-| `pwd.h`, `grp.h`, `shadow.h` | Odczyt i walidacja baz kont |
-| `slopconfig.h` | Wspólny parser konfiguracji `klucz = wartość` |
-| `slopresolv.h` | Rozwiązywanie nazw i otwieranie połączeń TCP |
+| `stdio.h` | `printf` and `snprintf` formatting, stream operations |
+| `stdlib.h`, `string.h` | Dynamic memory, environment access, comparing and copying data |
+| `unistd.h`, `fcntl.h` | File descriptors, processes, pipes, `execve` |
+| `sys/wait.h`, `signal.h`, `poll.h` | Waiting for processes and events |
+| `dirent.h`, `sys/stat.h` | Reading directories and metadata |
+| `pwd.h`, `grp.h`, `shadow.h` | Reading and validating account databases |
+| `slopconfig.h` | Shared `key = value` configuration parser |
+| `slopresolv.h` | Name resolution and opening TCP connections |
 
-## Błędy wejścia i wyjścia
+## I/O errors
 
-Surowe wywołanie systemowe przekazuje błąd jako ujemny numer. Publiczne funkcje `read` i `write` zwracają przy błędzie `-1` i ustawiają `errno`. Nie ponawiają automatycznie operacji po `EINTR`. Przy zapisie sprawdź również krótszy wynik dodatni. Poniższy fragment zwraca `0` po wysłaniu całego bufora albo `-1` przy błędzie:
+A raw system call returns an error as a negative number. Public `read` and `write` functions return `-1` on error and set `errno`. They do not automatically retry after `EINTR`. When writing, also check for a shorter positive result. The following snippet returns `0` after writing the entire buffer, or `-1` on error:
 
 ```c
 #include <errno.h>
@@ -47,13 +47,13 @@ int write_all(int fd, const char *buf, size_t left)
 }
 ```
 
-W przypadku deskryptora nieblokującego wywołujący musi zdecydować, jak obsłużyć `EAGAIN` i częściowy postęp. Do buforowania na poziomie strumienia stosuj funkcje `stdio` i sprawdzaj wynik opróżnienia oraz zamknięcia strumienia.
+For a non-blocking descriptor, the caller must decide how to handle `EAGAIN` and partial progress. For stream-level buffering, use the `stdio` functions and check the result of flushing and closing the stream.
 
-## Audyt ELF
+## ELF audit
 
-Podczas budowy projektu GCC pracuje m.in. z `-ffreestanding`, `-fno-builtin` i `-nostdinc`. Linkowanie używa `-static -no-pie -nostdlib -nostartfiles -nodefaultlibs`. Kompilator wciąż może wygenerować np. wywołanie `memcpy` przy kopiowaniu dużej struktury.
+During project builds, GCC works with `-ffreestanding`, `-fno-builtin`, and `-nostdinc`, among others. Linking uses `-static -no-pie -nostdlib -nostartfiles -nodefaultlibs`. The compiler can still generate, for example, a call to `memcpy` when copying a large structure.
 
-Na hoście po `make slopsh` możesz obejrzeć program bez uruchamiania go:
+On the host after `make slopsh`, you can inspect a program without running it:
 
 ```sh
 readelf -h build/bin/slopsh
@@ -62,10 +62,10 @@ readelf -d build/bin/slopsh
 nm -u build/bin/slopsh
 ```
 
-Oczekuj ELF64 dla x86-64, braku segmentów `INTERP` i `DYNAMIC`, braku sekcji dynamicznej oraz braku niezdefiniowanych symboli. To tylko część kontroli. `scripts/elf-audit.py` sprawdza także mapę linkowania i pochodzenie obiektów oraz funkcji pomocniczych. Statycznie dołączona obca biblioteka może nie pozostawić żadnego `DT_NEEDED`.
+Expect ELF64 for x86-64, no `INTERP` or `DYNAMIC` segments, no dynamic section, and no undefined symbols. This is only part of the check. `scripts/elf-audit.py` also checks the linker map and the origin of objects and helper functions. A statically linked foreign library may leave no `DT_NEEDED` behind.
 
-## Testy
+## Tests
 
-Na hoście `make libc-test-run` uruchamia zestawy biblioteki, `make malloc-debug-run` bada przydział i zwalnianie pamięci, a `make run-test-libc` wykonuje testy w QEMU. Przy awarii wariantu UBSan sprawdź [[testowanie#pułapka-ubsan|sposób analizy pułapki]].
+On the host, `make libc-test-run` runs the library suites, `make malloc-debug-run` tests allocation and deallocation, and `make run-test-libc` runs tests in QEMU. If a UBSan variant fails, see [[testing#ubsan-trap|how to analyze the trap]].
 
-Źródła: [nagłówki publiczne](https://github.com/Slopinux/slopinux/tree/1a2d7274/sloplibc/include), `docs/sloplibc/STATUS.md`, `docs/ARCHITECTURE.md` §§4–6, `scripts/toolchain.mk`, [audyt ELF](https://github.com/Slopinux/slopinux/blob/1a2d7274/scripts/elf-audit.py).
+Sources: [public headers](https://github.com/Slopinux/slopinux/tree/1a2d7274/sloplibc/include), `docs/sloplibc/STATUS.md`, `docs/ARCHITECTURE.md` §§4–6, `scripts/toolchain.mk`, [ELF audit](https://github.com/Slopinux/slopinux/blob/1a2d7274/scripts/elf-audit.py).

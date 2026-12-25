@@ -1,26 +1,28 @@
 # Slopinux Wiki
 
-Treść polskiej wiki Slopinuksa i jej motyw. Licencja: [MIT](LICENSE).
+The English-language Slopinux wiki content and theme. License: [MIT](LICENSE).
 
-Chcesz poprawić artykuł? Zrób fork tego repozytorium, wprowadź zmiany u siebie
-i otwórz pull request do `Slopinux/slopinux-wiki` na gałąź `main`.
-[Instrukcja krok po kroku](pages/edycja.md).
+Want to improve an article? Fork this repository, make changes in your copy,
+and open a pull request against `Slopinux/slopinux-wiki` on the `main` branch.
+[Step-by-step instructions](pages/editing.md).
 
-Do lokalnego podglądu potrzebujesz Pythona 3.10+, `make` i generatora
-[slopwiki](https://github.com/Slopinux/slopwiki) w sąsiednim katalogu `../slopwiki/`.
+For a local preview you need Python 3.10+, `make`, and the
+[slopwiki](https://github.com/Slopinux/slopwiki) generator in the sibling
+directory `../slopwiki/`.
 
-W katalogu `slopinux-wiki/` uruchom:
+In the `slopinux-wiki/` directory, run:
 
 ```sh
 make
 ```
 
-Otwórz `build/site/index.html` w przeglądarce. `make check` weryfikuje
-odsyłacze i sprawdza, czy dwie kompilacje dają identyczne pliki.
-Możesz też wywołać generator bezpośrednio: `../slopwiki/slopwiki.py`.
-Jeśli znajduje się gdzie indziej, podaj `make SLOPWIKI=/ścieżka/do/slopwiki.py`.
+Open `build/site/index.html` in a browser. `make check` verifies links and
+checks that two builds produce identical files. You can also invoke the
+generator directly: `../slopwiki/slopwiki.py`. If it lives elsewhere, pass
+`make SLOPWIKI=/path/to/slopwiki.py`.
 
-- `pages/*.md` — artykuły, w tym strona główna `index.md` i [instrukcja edycji](pages/edycja.md).
-- `pages/menu.txt` — układ menu.
-- `theme/` — szablon, style, ikony, logo i ilustracja.
-- `build/site/` — wygenerowana wiki, gotowa do skopiowania na serwer lub czytania offline.
+- `pages/*.md` — articles, including the home page `index.md` and the
+  [editing guide](pages/editing.md).
+- `pages/menu.txt` — menu layout.
+- `theme/` — template, styles, icons, logo, and illustration.
+- `build/site/` — generated wiki, ready to copy to a server or read offline.

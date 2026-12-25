@@ -1,46 +1,46 @@
 # slopsh
 
-`/bin/slopsh` jest powłoką Slopinuksa. Uruchomiona w terminalu oferuje edycję poleceń, historię i sterowanie zadaniami. Z pliku lub przez `-c` wykonuje [[skrypty]].
+`/bin/slopsh` is the Slopinux shell. When started in a terminal, it provides line editing, history, and job control. From a file or through `-c`, it runs [[scripts]].
 
-[[#edycja-wiersza]] · [[#historia]] · [[#konfiguracja]] · [[#zadania]] · [[#potoki]]
+[[#line-editing]] · [[#history]] · [[#configuration]] · [[#jobs]] · [[#pipelines]]
 
-## Edycja wiersza
+## Line editing
 
-Domyślny monit to `slopsh$ `. Po niezamkniętym cudzysłowie lub rozpoczęciu polecenia wielowierszowego pojawia się `> `. Dokończ polecenie albo użyj `Ctrl-C`, żeby wrócić do pustego wiersza.
+The default prompt is `slopsh$ `. An unclosed quote or the start of a multi-line command shows `> `. Finish the command or press `Ctrl-C` to return to an empty line.
 
-| Klawisz | Działanie |
+| Key | Action |
 |---|---|
-| `Ctrl-A`, `Ctrl-E` | Początek lub koniec bieżącego wiersza |
-| `Ctrl-B`, `Ctrl-F` | Znak w lewo lub w prawo |
-| `Ctrl-U`, `Ctrl-K` | Usuń tekst do początku lub końca wiersza |
-| `Ctrl-P`, `Ctrl-N` | Poprzedni lub następny wpis historii |
-| `Ctrl-R` | Wyszukaj w historii; ponów, aby przejść do starszego wyniku |
-| `Tab` | Uzupełnij polecenie lub ścieżkę |
-| `Ctrl-D` | Usuń znak pod kursorem; na pustym wierszu zakończ powłokę |
+| `Ctrl-A`, `Ctrl-E` | Start or end of the current line |
+| `Ctrl-B`, `Ctrl-F` | Character left or right |
+| `Ctrl-U`, `Ctrl-K` | Delete text to the start or end of the line |
+| `Ctrl-P`, `Ctrl-N` | Previous or next history entry |
+| `Ctrl-R` | Search history; press again to move to an older match |
+| `Tab` | Complete a command or path |
+| `Ctrl-D` | Delete the character under the cursor; on an empty line, exit the shell |
 
-Po `Ctrl-R` wpisz fragment, np. `slopctl`. Enter kopiuje pasujące polecenie do edytora. Sprawdź treść przed wykonaniem. `Esc` lub `Ctrl-G` anuluje szukanie.
+After `Ctrl-R`, type a fragment such as `slopctl`. Enter copies the matching command into the editor. Check the text before running it. `Esc` or `Ctrl-G` cancels the search.
 
-Na końcu wiersza szara podpowiedź wskazuje ostatnie polecenie o takim początku. Strzałka w prawo lub `Ctrl-F` przyjmuje widoczny fragment. Sam Enter wykonuje wyłącznie wpisany tekst.
+At the end of a line, a gray hint shows the latest command with that prefix. Right arrow or `Ctrl-F` accepts the visible part. Enter alone runs only the typed text.
 
-`Tab` w pozycji polecenia przeszukuje `PATH`, a przy argumentach uzupełnia pliki i katalogi. Przy wielu dopasowaniach wstawia wspólny prefiks. Nazwy ukryte wymagają rozpoczęcia od kropki. W cudzysłowach, rozwinięciach i treści dokumentu osadzonego uzupełnianie nie działa. Dla prostego wywołania `spam` powłoka może poprosić program o propozycje przez `spam completion`.
+At the command position, `Tab` searches `PATH`; after arguments it completes files and directories. With multiple matches it inserts the common prefix. Hidden names require starting with a dot. Completion does not work inside quotes, expansions, or the body of an embedded document. For a simple `spam` invocation, the shell may ask the program for suggestions through `spam completion`.
 
-## Historia
+## History
 
-W pamięci mieści się 100 ostatnich poleceń. Wielowierszowe polecenie to jeden wpis. Puste polecenia i identyczne wpisy występujące bezpośrednio po sobie są pomijane.
+The in-memory history holds the last 100 commands. A multi-line command is one entry. Empty commands and identical consecutive entries are skipped.
 
 ```sh
 set -o nolog
-printf 'bez historii\n'
+printf 'not saved in history\n'
 set +o nolog
 ```
 
-Opcja `nolog` wstrzymuje dodawanie wpisów do historii powłoki. Nie wpływa na zapis portu szeregowego przez hosta ani na dziennik usług.
+The `nolog` option pauses adding entries to the shell history. It does not affect the host's serial port log or the service journal.
 
-Plik `$HOME/.slopsh_history` przechowuje do 100 wpisów i 256 KiB. Wpisy oddziela bajt NUL. Powłoka sprawdza właściciela, tryb `0600`, typ pliku i liczbę dowiązań. `HOME` musi być ścieżką bezwzględną do własnego katalogu bez prawa zapisu dla grupy i innych. Przy niedostępnym zapisie historia w pamięci nadal działa.
+The file `$HOME/.slopsh_history` stores up to 100 entries and 256 KiB. Entries are separated by a NUL byte. The shell checks the owner, mode `0600`, file type, and hard-link count. `HOME` must be an absolute path to a directory owned by the user and not writable by group or others. If writing is unavailable, in-memory history still works.
 
-## Konfiguracja
+## Configuration
 
-Na własnym koncie w [[instalacja|systemie z dyskiem]] utwórz `$HOME/.slopsh.conf`. Jeśli plik istnieje, zachowaj poprzednie ustawienia. Przykładowa zawartość:
+On your own account in a [[installation|disk-based system]], create `$HOME/.slopsh.conf`. If the file already exists, keep your previous settings. Example contents:
 
 ```ini
 highlight = on
@@ -53,13 +53,13 @@ prompt_duration_min_ms = 1000
 prompt_colors = auto
 ```
 
-Uruchom `slopsh` w istniejącej sesji, aby sprawdzić konfigurację. `exit` wróci do poprzedniej powłoki. Token `{mark}` wyświetla `#` dla roota i `$` dla innych użytkowników. `{cwd}` skraca katalog domowy do `~`. Wywołaj `false`, by pokazać niezerowy status, oraz `sleep 2`, by sprawdzić czas. Przy zbyt małej szerokości terminala prawy monit znika.
+Run `slopsh` in an existing session to check the configuration. `exit` returns to the previous shell. The `{mark}` token shows `#` for root and `$` for other users. `{cwd}` shortens the home directory to `~`. Run `false` to show a nonzero status, and `sleep 2` to check the duration. If the terminal is too narrow, the right prompt disappears.
 
-Plik jest odczytywany raz przy starcie. Ma limit 4 KiB, musi być zwykłym plikiem bieżącego użytkownika z jednym dowiązaniem, bez zapisu dla grupy i innych. Błąd składni lub nieznany token powoduje powrót do wartości domyślnych. Poza cudzysłowem `#` rozpoczyna komentarz. Powłoka nie wykonuje zawartości `.slopsh.conf` ani automatycznie nie czyta `.profile`. Zmienna `PS1` nie ustawia monitu.
+The file is read once at startup. It has a 4 KiB limit and must be a regular file owned by the current user with one link, not writable by group or others. A syntax error or unknown token falls back to defaults. Outside quotes, `#` starts a comment. The shell does not execute `.slopsh.conf` contents and does not read `.profile` automatically. `PS1` does not set the prompt.
 
-## Zadania
+## Jobs
 
-Wpisz `sleep 60`, naciśnij `Ctrl-Z`, a następnie `jobs -l`. Przy wstrzymanym zadaniu zobaczysz `Stopped (SIGTSTP)` i jego numer. Jeśli ma numer 1:
+Type `sleep 60`, press `Ctrl-Z`, then run `jobs -l`. The stopped job shows `Stopped (SIGTSTP)` and its job number. If it is job 1:
 
 ```sh
 bg %1
@@ -67,10 +67,10 @@ jobs
 fg %1
 ```
 
-`bg` wznawia w tle, `fg` przywraca na pierwszy plan. `Ctrl-C` przerywa program na pierwszym planie. Numer po `%` pochodzi z `jobs`; to inna wartość niż PID podawany do `kill`. Sterowanie zadaniami wymaga terminala kontrolującego.
+`bg` resumes in the background; `fg` returns it to the foreground. `Ctrl-C` interrupts the foreground program. The number after `%` comes from `jobs`; it is different from the PID passed to `kill`. Job control requires a controlling terminal.
 
-## Potoki
+## Pipelines
 
-`ls /bin | grep -F slop | sort` przekazuje standardowe wyjście każdego programu na wejście następnego. `stderr` pozostaje na terminalu. Domyślnie status potoku jest statusem ostatniego polecenia. Zobacz [[skrypty#status-potoku|przykład z pipefail]] i [[slopbox|opcje narzędzi]].
+`ls /bin | grep -F slop | sort` passes each program's standard output to the next program's input. `stderr` remains on the terminal. By default, the pipeline status is the status of the last command. See the [[scripts#pipeline-status|pipefail example]] and [[slopbox|tool options]].
 
-Źródła: [podręcznik slopsh](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/slopsh/README.md) (Interactive editing and history, Background jobs), `config/slop/slopsh-root.conf`, `tests/slopsh/`.
+Sources: [slopsh manual](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/slopsh/README.md) (Interactive editing and history, Background jobs), `config/slop/slopsh-root.conf`, `tests/slopsh/`.

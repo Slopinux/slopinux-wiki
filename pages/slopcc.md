@@ -1,71 +1,71 @@
 # slopcc
 
-Zestaw narzędzi Slopinuksa umożliwia kompilowanie programów w C dla x86-64. Do zbudowania gotowego programu najłatwiej użyć sterownika `cc`, który uruchamia kompilator, asembler i linker z tej samej instalacji.
+The Slopinux toolchain lets you compile C programs for x86-64. To build a finished program, the easiest option is the `cc` driver, which invokes the compiler, assembler, and linker from the same installation.
 
-## Przygotowanie
+## Preparation
 
-Na **hoście** w katalogu projektu wykonaj:
+On the **host**, in the project directory, run:
 
 ```sh
 make slopcc slopas
 ```
 
-Sterownik znajduje się w `build/bin/cc`. Cel `slopas` dostarcza asembler potrzebny na etapie tworzenia pliku obiektowego. Użycie samego `cc` na hoście może wybrać systemowy kompilator. W przykładach dla hosta podawaj pełną ścieżkę względną `build/bin/cc`.
+The driver is `build/bin/cc`. The `slopas` target provides the assembler needed to create an object file. Using bare `cc` on the host may select the system compiler. In host examples, pass the full relative path `build/bin/cc`.
 
-W **gościu** z odpowiednio skonfigurowanym [[repozytoria|repozytorium]] sprawdź `spam info slopcc`, a następnie `spam install slopcc`. Pakiet `slopcc` od wersji 0.1.1 zawiera sterownik `cc`. W gościu zastąp ścieżkę `build/bin/cc` poleceniem `cc`, a pliki zapisz w swoim katalogu roboczym.
+In the **guest**, with a properly configured [[repositories|repository]], check `spam info slopcc`, then run `spam install slopcc`. Version 0.1.1 of the `slopcc` package includes the `cc` driver. In the guest, replace `build/bin/cc` with `cc` and place files in your working directory.
 
-## Pierwszy program
+## First program
 
-Po zbudowaniu narzędzi na hoście zapisz plik `build/hello.c`:
+After building the tools on the host, save this file as `build/hello.c`:
 
 ```c
 #include <stdio.h>
 int main(void)
 {
-    if (printf("Witaj, Slopinux!\n") < 0)
+    if (printf("Hello, Slopinux!\n") < 0)
         return 1;
     return 0;
 }
 ```
 
-Skompiluj i uruchom program wypisujący komunikat:
+Compile and run the program that prints a message:
 
 ```sh
 build/bin/cc -O1 build/hello.c -o build/hello
 build/hello
 ```
 
-Oczekiwany wynik to `Witaj, Slopinux!`. Weryfikacja `readelf -d build/hello` powinna wykazać brak sekcji dynamicznej.
+The expected output is `Hello, Slopinux!`. Running `readelf -d build/hello` should show no dynamic section.
 
-## Kompilacja osobna
+## Separate compilation
 
 ```sh
 build/bin/cc -c build/hello.c -o build/hello.o
 build/bin/cc build/hello.o -o build/hello
 ```
 
-`-c` kończy pracę po utworzeniu obiektu. Gdy linkujesz kilka plików, podaj najpierw obiekty, potem potrzebne archiwa `.a`. Sterownik sam dopisuje `start.o` i `libsloplibc.a`. Bez `-o` nazwą programu jest `a.out`.
+`-c` stops after creating the object. When linking several files, list objects first, then the required `.a` archives. The driver adds `start.o` and `libsloplibc.a` itself. Without `-o`, the program name is `a.out`.
 
-| Narzędzie | Rola |
+| Tool | Role |
 |---|---|
-| `cc` | Dobiera nagłówki i bibliotekę oraz uruchamia pozostałe narzędzia |
-| `slopcc` | Przetwarza i kompiluje kod C, udostępnia diagnostykę składni i typów |
-| `slopas` | Tworzy obiekt z kodu asemblera |
-| `sloparc` | Obsługuje archiwa obiektów |
-| `slopld` | Łączy obiekty statycznie |
+| `cc` | Selects headers and the library, then runs the other tools |
+| `slopcc` | Processes and compiles C code, providing syntax and type diagnostics |
+| `slopas` | Creates an object from assembly code |
+| `sloparc` | Handles object archives |
+| `slopld` | Links objects statically |
 
-Sterownik obsługuje m.in. `-I`, `-D`, `-U`, `-O0`, `-O1` oraz wejścia `.c`, `.S`, `.o`, `.a`. Flagi `-O2`, `-g`, `-shared`, `-L` i `-l` spowodują błąd użycia.
+The driver supports, among others, `-I`, `-D`, `-U`, `-O0`, `-O1`, and inputs `.c`, `.S`, `.o`, `.a`. Flags `-O2`, `-g`, `-shared`, `-L`, and `-l` cause a usage error.
 
-## Diagnostyka
+## Diagnostics
 
-Do samego sprawdzenia składni wywołaj bezpośrednio kompilator z jawnym katalogiem nagłówków:
+To check syntax only, invoke the compiler directly with an explicit header directory:
 
 ```sh
 build/bin/slopcc -fsyntax-only -I build/include build/hello.c
 ```
 
-- `cannot run …/slopas`: wykonaj `make slopcc slopas` z tym samym `BUILD`. Sprawdź obecność obu narzędzi w tym samym `bin/`.
-- Brak `stdio.h`: przy bezpośrednim wywołaniu `slopcc` podaj `-I`. Sterownik `cc` znajduje własną instalację przez `/proc/self/exe`; przeniesienie samego pliku `cc` pomija resztę narzędzi i bibliotek.
-- `undefined symbol`: sprawdź, czy do linkowania przekazano obiekt z definicją oraz czy funkcja występuje w [[sloplibc]]. Nazwa `/proc/self/fd/N` może oznaczać pośredni obiekt w pamięci. Następująca po błędzie uwaga `cc` wskazuje plik źródłowy.
+- `cannot run …/slopas`: run `make slopcc slopas` with the same `BUILD`. Check that both tools are present in the same `bin/`.
+- Missing `stdio.h`: pass `-I` when invoking `slopcc` directly. The `cc` driver finds its own installation through `/proc/self/exe`; moving only the `cc` file leaves out the other tools and libraries.
+- `undefined symbol`: check whether an object containing the definition was passed to the linker, and whether the function exists in [[sloplibc]]. A `/proc/self/fd/N` name may indicate an intermediate in-memory object. The `cc` note following the error points to the source file.
 
-Źródła: [podręcznik kompilatora, rozdziały 20–21](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/slopcc/README.md), `slopcc/ccmain.c`, `slopcc/rules.mk`. Test sterownika: `make slopcc-cc-test`.
+Sources: [compiler manual, chapters 20–21](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/slopcc/README.md), `slopcc/ccmain.c`, `slopcc/rules.mk`. Driver test: `make slopcc-cc-test`.

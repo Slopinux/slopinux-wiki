@@ -1,12 +1,12 @@
-# Użytkownicy i logowanie
+# Users and login
 
-Do zarządzania kontami służą `slopuser` oraz `passwd`. Najwygodniej ćwiczyć na kopii [[instalacja|dysku wirtualnego]]. Zmiany w Live znikają po wyłączeniu; w `make run` narzędzie `slopuser` nie jest zainstalowane.
+`slopuser` and `passwd` manage accounts. It is easiest to practise on a copy of a [[installation|virtual disk]]. Changes in Live disappear after power-off; in `make run`, the `slopuser` tool is not installed.
 
-[[#tworzenie-konta]] · [[#zmiana-hasła-i-blokada]] · [[#login-incorrect]] · [[#kontrola-i-naprawa]] · [[#tryb-ratunkowy]]
+[[#creating-an-account]] · [[#changing-a-password-and-locking]] · [[#login-incorrect]] · [[#check-and-repair]] · [[#rescue-mode]]
 
-## Sesja użytkownika
+## User session
 
-`getty` przygotowuje terminal, `login` sprawdza konto i hasło, ustawia grupy i identyfikatory, przechodzi do katalogu domowego i uruchamia powłokę użytkownika. Po zalogowaniu sprawdź:
+`getty` prepares the terminal, `login` checks the account and password, sets groups and IDs, changes to the home directory, and starts the user's shell. After logging in, check:
 
 ```sh
 id
@@ -15,63 +15,63 @@ pwd
 printf '%s\n' "$HOME" "$SHELL" "$PATH"
 ```
 
-`exit` kończy sesję i przywraca monit logowania. `make run-login` służy do prób z publicznymi kontami testowymi. Nie używaj danych tych kont we własnym systemie. [[instalacja#pierwszy-rozruch|Pierwszy start dysku]] prosi o ustanowienie nowych haseł.
+`exit` ends the session and restores the login prompt. `make run-login` is for experiments with public test accounts. Do not use those accounts' data on your own system. [[installation#first-boot|First disk boot]] asks you to set new passwords.
 
-## Tworzenie konta
+## Creating an account
 
-W konsoli roota na dysku z wolną nazwą `ewa`:
+On the root console of a disk with the unused name `alice`:
 
 ```sh
 slopuser check
-slopuser add ewa
-slopuser passwd ewa
+slopuser add alice
+slopuser passwd alice
 slopuser check
 ```
 
-`add` dobiera UID i GID, zakłada konto z katalogiem `/home/ewa`, powłoką `/bin/slopsh` i początkowo zablokowanym hasłem. Sprawdź wcześniej, czy pod tą nazwą nie pozostał cudzy katalog domowy. `slopuser passwd ewa` prosi o wpisanie i potwierdzenie nowego hasła. Hasła podawaj wyłącznie na monit.
+`add` picks UID and GID, creates an account with home directory `/home/alice`, shell `/bin/slopsh`, and an initially locked password. First check that no other user's home directory remains under that name. `slopuser passwd alice` prompts for the new password and confirmation. Enter passwords only at the prompt.
 
-Wariant `slopuser add ewa 1100 1100` jawnie wybiera oba identyfikatory. Przed przydziałem upewnij się, że nie należą do innych kont i że na dysku nie ma pozostawionych plików z tym UID. Nazwy i identyfikatory grup sprawdzisz przez `cat /etc/group`.
+The form `slopuser add alice 1100 1100` explicitly selects both IDs. Before assigning them, make sure they do not belong to other accounts and that no files with that UID remain on the disk. Check group names and IDs with `cat /etc/group`.
 
-## Zmiana hasła i blokada
+## Changing a password and locking
 
-| Polecenie | Kto i w jakim celu |
+| Command | Who and why |
 |---|---|
-| `passwd` | Zalogowany użytkownik: podaje bieżące hasło, następnie dwukrotnie nowe |
-| `passwd ewa` | Root: ustawia hasło wskazanego konta |
-| `slopuser lock ewa` | Root: blokuje uwierzytelnianie hasłem |
-| `slopuser unlock ewa` | Root: usuwa blokadę konta z ustawionym hasłem |
-| `slopuser groupadd zespol` | Root: tworzy grupę; opcjonalny drugi argument to GID |
-| `slopuser groupdel zespol` | Root: usuwa grupę, jeżeli nie jest podstawową grupą użytkownika |
-| `slopuser del ewa` | Root: usuwa konto; wcześniej sprawdź procesy i zabezpiecz dane |
+| `passwd` | Logged-in user: enters the current password, then the new one twice |
+| `passwd alice` | Root: sets the named account's password |
+| `slopuser lock alice` | Root: blocks password authentication |
+| `slopuser unlock alice` | Root: removes the lock from an account with a password |
+| `slopuser groupadd team` | Root: creates a group; optional second argument is the GID |
+| `slopuser groupdel team` | Root: removes a group if it is not a user's primary group |
+| `slopuser del alice` | Root: deletes the account; first check processes and safeguard data |
 
-Blokada logowania nie kończy trwających sesji. Po zmianie danych konta użytkownik powinien zalogować się ponownie. Dla usług z `user = ewa` sprawdź też [[slopinit#przeładowanie|przeładowanie definicji]], ponieważ PID 1 odczytuje tożsamość przy wczytywaniu usługi.
+Locking login does not end existing sessions. After changing account data, the user should log in again. For services with `user = alice`, also check [[slopinit#reloading|reload definitions]], because PID 1 reads identity when loading a service.
 
-Przy zmianie hasła przez zwykłego użytkownika `passwd` ogranicza próby podania starego hasła. Po pięciu niepowodzeniach zaczyna się przerwa: 30 s, przy kolejnych niepowodzeniach 60 s, 2 min, 4 min, do 5 min. Licznik zeruje się m.in. po 15 minutach bez błędów. Ten mechanizm nie dotyczy roota ani logowania na konsoli.
+When a regular user changes a password, `passwd` limits attempts to enter the old password. After five failures, a pause begins: 30 s, then 60 s, 2 min, 4 min, up to 5 min on further failures. The counter resets, among other cases, after 15 minutes without errors. This mechanism does not apply to root or console login.
 
 ## Login incorrect
 
-Komunikat celowo nie zdradza, czy istnieje konto. Po błędnym uwierzytelnieniu `login` czeka dwie sekundy. Sprawdź układ klawiatury, nazwę i stan konta. Z innej sesji roota sprawdź `sloplog -u login -n 20`.
+The message deliberately does not reveal whether an account exists. After failed authentication, `login` waits two seconds. Check the keyboard layout, user name, and account state. From another root session, check `sloplog -u login -n 20`.
 
-Jeżeli naraz przestało działać kilka kont, sprawdź bazę. Pojedynczy błędny wiersz może unieważnić odczyt całego pliku.
+If several accounts stop working at once, check the account database. A single malformed line can invalidate reading the whole file.
 
-## Kontrola i naprawa
+## Check and repair
 
-`slopuser check` powinno zakończyć się kodem 0 i komunikatem `slopuser: check: passwd, group and shadow are valid`. Przy problemie wypisuje plik, numer wiersza i przyczynę. Kod `1` oznacza niepowodzenie, `2` błędne wywołanie.
+`slopuser check` should exit with status 0 and print `slopuser: check: passwd, group and shadow are valid`. On a problem, it prints the file, line number, and cause. Exit code `1` means failure; `2` means an invalid invocation.
 
-| Plik | Przeznaczenie | Typowe uprawnienia |
+| File | Purpose | Typical permissions |
 |---|---|---|
-| `/etc/passwd` | Nazwy, UID, GID, katalogi i powłoki | `0644`, root |
-| `/etc/group` | Grupy i członkostwo | `0644`, root |
-| `/etc/shadow` | Dane uwierzytelniania i ważność haseł | `0600`, root |
+| `/etc/passwd` | Names, UID, GID, home directories, and shells | `0644`, root |
+| `/etc/group` | Groups and membership | `0644`, root |
+| `/etc/shadow` | Authentication data and password expiry | `0600`, root |
 
-Uprzywilejowany odczyt wymaga m.in. pojedynczego dowiązania twardego i braku zapisu dla grupy i innych. Nie publikuj zawartości `shadow`. Do oceny metadanych wystarczy `ls -l /etc/shadow`.
+Privileged reading requires, among other things, a single hard link and no write access for group or others. Do not publish the contents of `shadow`. `ls -l /etc/shadow` is enough to check metadata.
 
-Gdy kontrola zgłasza przerwaną operację albo pozostawione pliki tymczasowe, po zabezpieczeniu dysku użyj `slopuser repair`, a potem ponownie `slopuser check`. `repair` kończy zapisaną transakcję i porządkuje jej pozostałości. Nie odtworzy dowolnego uszkodzonego wiersza ani hasła. Stan prób w `/etc/.slopuser.attempts` jest osobny i nie podlega tej kontroli.
+If the check reports an interrupted operation or leftover temporary files, secure the disk and use `slopuser repair`, then run `slopuser check` again. `repair` completes the recorded transaction and cleans up its remnants. It will not reconstruct an arbitrary corrupted line or password. Attempt state in `/etc/.slopuser.attempts` is separate and not covered by this check.
 
-### Tryb ratunkowy
+### Rescue mode
 
-Jeśli nikt nie może się zalogować, administrator z dostępem do prywatnej konsoli może jednorazowo dodać parametr jądra `slop.rescue` w konfiguracji rozruchowej. Dotyczy to systemu, w którym `/init` jest już programem slopinit. Zachowaj istniejące parametry wskazujące system plików. Menu SlopBoot nie udostępnia edytora wiersza poleceń.
+If nobody can log in, an administrator with access to a private console can add the kernel parameter `slop.rescue` once in the boot configuration. This applies to a system where `/init` is already slopinit. Keep existing parameters that identify the filesystem. The SlopBoot menu does not provide a command-line editor.
 
-Powłoka ratunkowa działa jako root bez uwierzytelnienia, przed odczytem definicji usług. Uruchom `slopuser check`, usuń ustaloną przyczynę lub przywróć poprawne pliki z kopii. Po pomyślnej kontroli `exit` kontynuuje start. Usuń parametr przed następnym rozruchem. Nie zostawiaj go w stałej konfiguracji.
+The rescue shell runs as root without authentication, before reading service definitions. Run `slopuser check`, fix the identified cause, or restore working files from a backup. After a successful check, `exit` continues booting. Remove the parameter before the next boot. Do not leave it in the permanent configuration.
 
-Źródła: [kod obsługi kont](https://github.com/Slopinux/slopinux/tree/1a2d7274/slopuser), [zasady bezpieczeństwa, §9](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/ARCHITECTURE.md), `scripts/tests/login-console-test.py`.
+Sources: [account management code](https://github.com/Slopinux/slopinux/tree/1a2d7274/slopuser), [security rules, §9](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/ARCHITECTURE.md), `scripts/tests/login-console-test.py`.

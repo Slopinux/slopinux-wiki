@@ -1,21 +1,21 @@
 # SPAM
 
-SPAM (Slop PAckage Manager) instaluje podpisane archiwa `.slpkg`, rozwiązuje zależności i przechowuje kolejne stany profilu. Program `spam` jest w [[live|Live]] i na [[instalacja|dysku UEFI]]. Obraz `make run` nie zawiera tego polecenia.
+SPAM (Slop PAckage Manager) installs signed `.slpkg` archives, resolves dependencies, and keeps successive profile states. The `spam` program is in [[live|Live]] and on the [[installation|UEFI disk]]. The `make run` image does not include this command.
 
-[[#zakres-i-profil]] · [[#instalacja-lokalna]] · [[#wersje]] · [[#aktualizacja]] · [[#usuwanie]] · [[#wycofanie-zmian]]
+[[#scope-and-profile]] · [[#local-installation]] · [[#versions]] · [[#upgrading]] · [[#removal]] · [[#rolling-back-changes]]
 
-## Zakres i profil
+## Scope and profile
 
-Najpierw sprawdź `id`. Dwa wywołania `spam list` z różnych kont mogą prawidłowo pokazać różne wyniki.
+First check `id`. Two `spam list` invocations from different accounts may legitimately show different results.
 
-| Zakres | Kiedy jest domyślny | Katalog stanu |
+| Scope | When it is the default | State directory |
 |---|---|---|
-| `--user` | Zwykły użytkownik | `$HOME/.local/share/spam` |
+| `--user` | Regular user | `$HOME/.local/share/spam` |
 | `--system` | Root | `/var/lib/spam` |
 
-`--user` uruchomione przez roota wybiera prywatny zakres roota. Zwykły użytkownik może odczytać np. `spam list --system`, ale nie może zmieniać zakresu systemowego, nawet z `--dry-run`. Do operacji prywatnych potrzebny jest prawidłowy katalog domowy. W terminalu demonstracyjnym z `HOME=/` użyj zamiast tego własnego konta na dysku.
+`--user` run by root selects root's private scope. A regular user can read, for example, `spam list --system`, but cannot modify the system scope, even with `--dry-run`. Private operations require a valid home directory. In the demo terminal with `HOME=/`, use your own account on a disk instead.
 
-W obrębie zakresu każdy **profil** ma własny zestaw pakietów, zależności i historię. Wszystkie profile w tym samym zakresie korzystają ze wspólnej listy [[repozytoria|repozytoriów]]. Nazwy profili rozróżniają wielkość liter.
+Within a scope, each **profile** has its own set of packages, dependencies, and history. All profiles in the same scope share one list of [[repositories|repositories]]. Profile names are case-sensitive.
 
 ```sh
 spam profile list
@@ -23,23 +23,23 @@ spam list
 spam list --system
 ```
 
-### Profil roboczy
+### Working profile
 
-Na zwykłym koncie utwórz profil o wolnej nazwie `praca`:
+On a regular account, create a profile with the unused name `work`:
 
 ```sh
-spam profile create praca
-spam list --profile praca
-spam env shell praca
+spam profile create work
+spam list --profile work
+spam env shell work
 ```
 
-Ostatnie polecenie uruchamia powłokę z programami profilu na początku `PATH`. `exit` przywraca poprzednią sesję. Przy zarządzaniu pakietami nadal wskazuj `--profile praca`. Profil `default` jest na stałe zintegrowany z systemem. W zakresie użytkownika jego programy są dostępne przez `~/.local/bin`.
+The last command starts a shell with the profile's programs at the front of `PATH`. `exit` restores the previous session. When managing packages, still pass `--profile work`. The `default` profile is permanently integrated into the system. In the user scope its programs are available through `~/.local/bin`.
 
-> Opcja `--root KATALOG` wskazuje alternatywny katalog **stanu SPAM**. Nie instaluje systemu operacyjnego do podanego katalogu. `spam bootstrap` pozostaje projektem opisanym w `docs/spam/BOOTSTRAP.md`.
+> The `--root DIRECTORY` option points to an alternative SPAM **state** directory. It does not install an operating system into that directory. `spam bootstrap` remains a project described in `docs/spam/BOOTSTRAP.md`.
 
-## Instalacja lokalna
+## Local installation
 
-Poniższy przykład zakłada, że w zaufanym katalogu masz archiwum `example.slpkg` zawierające pakiet `example` oraz zweryfikowany klucz publiczny jego wydawcy `publisher.pub`. Pliki nie są częścią obrazu. Do instalacji po nazwie zobacz [[repozytoria#instalacja-z-repozytorium|instalację z repozytorium]].
+The example below assumes a trusted directory contains the `example.slpkg` archive for package `example` and the verified public key of its publisher, `publisher.pub`. The files are not part of the image. To install by name from a repository, see [[repositories#installing-from-a-repository|installing from a repository]].
 
 ```sh
 spam install ./example.slpkg --key ./publisher.pub --dry-run
@@ -49,23 +49,23 @@ spam files example
 spam verify example
 ```
 
-Przeczytaj plan z pierwszego polecenia przed wykonaniem drugiego. `--key` przyjmuje klucz publiczny Ed25519: 32 bajty binarne albo 64 małe cyfry szesnastkowe z opcjonalnym końcowym LF. Plik powinien mieć jedno dowiązanie twarde, należeć do wywołującego lub roota, bez zapisu dla grupy i pozostałych. Ścieżka nie może przechodzić przez dowiązania symboliczne ani elementy `..`.
+Read the plan from the first command before running the second. `--key` accepts an Ed25519 public key: 32 binary bytes or 64 lowercase hexadecimal digits with an optional final LF. The file should have one hard link, belong to the caller or root, and not be writable by group or others. The path may not traverse symbolic links or `..` components.
 
-Jeżeli pakiet wymaga lokalnej biblioteki, dodaj `--with ./library.slpkg`. Możesz powtórzyć opcję. Wszystkie jawnie dostarczone archiwa, także niewybrane, są sprawdzane tym samym kluczem. SPAM nie przegląda automatycznie sąsiednich plików. `--with-optional` dołącza zależności opcjonalne.
+If the package needs a local library, add `--with ./library.slpkg`. You can repeat the option. All explicitly supplied archives, including unused ones, are verified with the same key. SPAM does not automatically scan neighbouring files. `--with-optional` includes optional dependencies.
 
-### Sprawdzanie zależności
+### Checking dependencies
 
-| Polecenie | Pytanie |
+| Command | Question |
 |---|---|
-| `spam deps example` | Czego wymaga pakiet? |
-| `spam rdeps example` | Które pakiety go potrzebują? |
-| `spam graph example` | Jak wygląda graf zależności? |
-| `spam owns bin/example` | Do kogo należy ścieżka w drzewie profilu? |
-| `spam list --json` | Jak pobrać listę do dalszego przetwarzania? |
+| `spam deps example` | What does the package require? |
+| `spam rdeps example` | Which packages require it? |
+| `spam graph example` | What does the dependency graph look like? |
+| `spam owns bin/example` | Which package owns a path in the profile tree? |
+| `spam list --json` | How do I get the list for further processing? |
 
-## Wersje
+## Versions
 
-Kilka wersji tego samego pakietu może współistnieć. Poniższe polecenia zakładają, że `example` ma zainstalowane wersje z serii `1.2`, w tym `1.2.3`.
+Several versions of the same package can coexist. The commands below assume `example` has installed versions from the `1.2` series, including `1.2.3`.
 
 ```sh
 spam versions example --json
@@ -75,9 +75,9 @@ spam pin example@1.2.3
 spam unpin example
 ```
 
-`use` wybiera najnowszą pasującą zainstalowaną wersję jako domyślną. `pin` wybiera i przypina wskazaną wersję. `unpin` znosi przypięcie. Aby zachować dokładny zestaw wersji i archiwów całego profilu, użyj `spam lock`; `spam unlock` usuwa tę blokadę.
+`use` selects the newest matching installed version as the default. `pin` selects and pins the specified version. `unpin` removes the pin. To preserve an exact set of versions and archives for the whole profile, use `spam lock`; `spam unlock` removes that lock.
 
-## Aktualizacja
+## Upgrading
 
 ```sh
 spam update
@@ -85,33 +85,33 @@ spam outdated
 spam upgrade --dry-run
 ```
 
-`update` pobiera metadane. `outdated` i `upgrade` korzystają z wyniku ostatniego odświeżenia. Sprawdź proponowane instalacje, usunięcia i pozostawione wersje. Aby wykonać plan, użyj `spam upgrade` albo ogranicz operację do jednego pakietu przez `spam upgrade example`.
+`update` fetches metadata. `outdated` and `upgrade` use the result of the last refresh. Check the proposed installations, removals, and retained versions. To carry out the plan, use `spam upgrade` or limit the operation to one package with `spam upgrade example`.
 
-## Usuwanie
+## Removal
 
 ```sh
 spam rdeps example
 spam remove example --dry-run
 ```
 
-Jeśli plan jest poprawny, wykonaj `spam remove example`. Do usunięcia konkretnej wersji dopisz `@1.2.3`. Przed usunięciem niepotrzebnych zależności zobacz `spam autoremove --dry-run`. `spam mark-explicit NAZWA` pozwala zachować program potrzebny niezależnie od innych pakietów. Zmiany zatwierdza osobne `spam autoremove`.
+If the plan is correct, run `spam remove example`. To remove a specific version, append `@1.2.3`. Before removing unneeded dependencies, inspect `spam autoremove --dry-run`. `spam mark-explicit NAME` keeps a program needed independently of other packages. A separate `spam autoremove` commits the changes.
 
-## Wycofanie zmian
+## Rolling back changes
 
 ```sh
 spam history
 spam rollback --dry-run
 ```
 
-`spam rollback` tworzy nowy stan odpowiadający poprzedniemu. Powtórzenie bez argumentu może **cofnąć pierwsze wycofanie**. Aby wrócić kilka zmian wstecz, wybierz konkretny identyfikator `g-…` z `spam history` i podaj go jako argument `spam rollback`.
+`spam rollback` creates a new state corresponding to the previous one. Repeating it without an argument can **undo the first rollback**. To go back several changes, choose a specific `g-…` identifier from `spam history` and pass it as the argument to `spam rollback`.
 
-`spam clean --dry-run --yes` pokazuje plan usunięcia starszej historii. `spam clean --yes` zachowuje stan bieżący i trzy wcześniejsze. Nie odzyskasz w ten sposób miejsca zajmowanego przez wszystkie archiwa w `store`. Operacje na profilu nie przywracają osobistych plików użytkownika.
+`spam clean --dry-run --yes` shows the plan for deleting older history. `spam clean --yes` keeps the current state and three earlier ones. This will not reclaim space occupied by all archives in the `store`. Operations on a profile do not restore a user's personal files.
 
-## Naprawa i przenoszenie
+## Repair and migration
 
-- `spam doctor` sprawdza m.in. profile, dowiązania, repozytoria i pamięć podręczną. `spam doctor --json` ułatwia zapis raportu.
-- `spam check` może naprawiać stan. Zwykły użytkownik wykonujący `spam check --system` otrzyma kontrolę tylko do odczytu.
-- `spam export ~/packages.txt` zapisuje listę jawnie instalowanych nazw i wersji. `spam import ~/packages.txt --profile praca` korzysta z dostępnych repozytoriów. Eksport nie zawiera samych archiwów.
-- Gdy program jest na liście, ale powłoka go nie znajduje, sprawdź zakres, profil, `spam files NAZWA` i `printf '%s\n' "$PATH"`. Po zmianie wersji sprawdź `spam current NAZWA`.
+- `spam doctor` checks profiles, links, repositories, and caches, among other things. `spam doctor --json` makes saving a report easier.
+- `spam check` can repair state. A regular user running `spam check --system` gets a read-only check.
+- `spam export ~/packages.txt` saves a list of explicitly installed names and versions. `spam import ~/packages.txt --profile work` uses available repositories. Export does not include the archives themselves.
+- If a program is on the list but the shell cannot find it, check the scope, profile, `spam files NAME`, and `printf '%s\n' "$PATH"`. After changing a version, check `spam current NAME`.
 
-Źródła: [dokumentacja klienta SPAM](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/spam/README.md) (Local CLI, Dependencies, Versions, Scopes and profiles, History, Upgrades), `docs/spam/BOOTSTRAP.md` w rewizji `bdd52d74`.
+Sources: [SPAM client documentation](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/spam/README.md) (Local CLI, Dependencies, Versions, Scopes and profiles, History, Upgrades), `docs/spam/BOOTSTRAP.md` in revision `bdd52d74`.
