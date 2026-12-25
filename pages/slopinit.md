@@ -1,40 +1,40 @@
 # slopinit
 
-slopinit to proces o PID 1. Montuje systemy plików potrzebne do startu, wczytuje definicje usług, uruchamia je w kolejności zależności i nadzoruje ich procesy. Do sterowania służy `slopctl`.
+slopinit is the PID 1 process. It mounts filesystems needed for boot, reads service definitions, starts services in dependency order, and supervises their processes. Use `slopctl` for control.
 
-[[#stan-usług]] · [[#własna-usługa]] · [[#format-definicji]] · [[#zależności]] · [[#przeładowanie]]
+[[#service-state]] · [[#custom-service]] · [[#definition-format]] · [[#dependencies]] · [[#reloading]]
 
-## Stan usług
+## Service state
 
-W gościu, jako **root**, wykonaj:
+In the guest, as **root**, run:
 
 ```sh
 slopctl list
 slopctl status logger
 ```
 
-Wynik `list` zawiera nazwę, stan, informację o autostarcie, PID i opis. `status` zwraca pola `name`, `state`, `enabled`, `pid`, `exit` i `description`. `pid=0` oznacza brak działającego procesu usługi. Przy zadaniu jednorazowym oczekiwanym wynikiem jest `state=exited` i `exit=0`.
+The output of `list` includes name, state, autostart information, PID, and description. `status` reports `name`, `state`, `enabled`, `pid`, `exit`, and `description` fields. `pid=0` means no service process is running. For a one-shot task, the expected result is `state=exited` and `exit=0`.
 
-| Polecenie | Skutek |
+| Command | Effect |
 |---|---|
-| `slopctl start NAZWA` | Uruchamia usługę w bieżącym systemie |
-| `slopctl stop NAZWA` | Zatrzymuje usługę i jej grupę procesów |
-| `slopctl restart NAZWA` | Zatrzymuje i ponownie uruchamia usługę |
-| `slopctl enable NAZWA` | Włącza autostart |
-| `slopctl enable --now NAZWA` | Włącza autostart i uruchamia usługę |
-| `slopctl disable NAZWA` | Usuwa wpis autostartu; do natychmiastowego zatrzymania użyj też `stop` |
-| `slopctl reload` | Ponownie odczytuje definicje i stosuje zmiany |
-| `slopctl poweroff`, `slopctl reboot` | Zamyka system lub zleca ponowny rozruch |
+| `slopctl start NAME` | Starts the service in the current system |
+| `slopctl stop NAME` | Stops the service and its process group |
+| `slopctl restart NAME` | Stops and starts the service again |
+| `slopctl enable NAME` | Enables autostart |
+| `slopctl enable --now NAME` | Enables autostart and starts the service |
+| `slopctl disable NAME` | Removes the autostart entry; use `stop` too for immediate shutdown |
+| `slopctl reload` | Re-reads definitions and applies changes |
+| `slopctl poweroff`, `slopctl reboot` | Powers off the system or requests a reboot |
 
-Klient łączy się z `/run/slop/control.sock` (tryb `0600`). W oknie graficznym działającym jako zwykły użytkownik odmowa dostępu jest spodziewana. Sprawdź `id`. Nie zmieniaj uprawnień gniazda w celu obejścia odmowy.
+The client connects to `/run/slop/control.sock` (mode `0600`). In a graphical window running as a regular user, permission denial is expected. Check `id`. Do not change socket permissions to bypass the denial.
 
-## Własna usługa
+## Custom service
 
-Poniższy przykład można w całości wykonać w świeżej sesji [[uruchamianie|make run]]. Usługa zapisze jeden wiersz w dzienniku i zakończy pracę. Jeśli plik `proba.conf` już istnieje, wybierz inną nazwę.
+The following example can be completed in a fresh [[running#first-session|make run]] session. The service writes one line to the journal and exits. If `test.conf` already exists, choose another name.
 
 ```sh
-cat > /etc/slop/services/available/proba.conf <<'EOF'
-description = Proba dziennika
+cat > /etc/slop/services/available/test.conf <<'EOF'
+description = Journal test
 exec = /bin/echo
 arg = wiki-ok
 type = oneshot
@@ -43,58 +43,58 @@ after = logger
 console = no
 EOF
 slopctl reload
-slopctl enable --now proba
-slopctl status proba
-sloplog -u proba -n 5
+slopctl enable --now test
+slopctl status test
+sloplog -u test -n 5
 ```
 
-Pierwsze `reload` rejestruje definicję. `proba` może pojawić się z wynikiem `unchanged`, ponieważ nie ma jeszcze wpisu autostartu. Po `enable --now` oczekuj:
+The first `reload` registers the definition. `test` may appear with result `unchanged`, because it has no autostart entry yet. After `enable --now`, expect:
 
 ```text
-name=proba
+name=test
 state=exited
 enabled=yes
 pid=0
 exit=0
-description=Proba dziennika
+description=Journal test
 ```
 
-W [[sloplog|dzienniku]] powinien pojawić się wpis `proba[PID]: wiki-ok`. Po próbie usuń tylko utworzoną definicję:
+The [[sloplog|journal]] should contain an entry `test[PID]: wiki-ok`. After the test, remove only the definition you created:
 
 ```sh
-slopctl disable proba
-slopctl stop proba
-rm /etc/slop/services/available/proba.conf
+slopctl disable test
+slopctl stop test
+rm /etc/slop/services/available/test.conf
 slopctl reload
 ```
 
-## Format definicji
+## Definition format
 
-Plik `/etc/slop/services/available/NAZWA.conf` zawiera po jednym `klucz = wartość` w wierszu. Puste wiersze i komentarze rozpoczynające się od `#` są pomijane. Do `slopctl` przekazuje się nazwę bez `.conf`. Autostart wskazuje dowiązanie `enabled/NAZWA.conf` do `../available/NAZWA.conf`.
+The file `/etc/slop/services/available/NAME.conf` contains one `key = value` per line. Blank lines and comments beginning with `#` are ignored. Pass the name without `.conf` to `slopctl`. Autostart is a link `enabled/NAME.conf` pointing to `../available/NAME.conf`.
 
-`exec` to ścieżka do programu. Każde `arg` jest jednym argumentem. Powłoka nie interpretuje automatycznie potoków, zmiennych ani przekierowań. Do wykonania skryptu podaj `exec = /bin/slopsh`, a następnie `arg = /ścieżka/do/skryptu`. Używaj plików, których nie mogą zmieniać inni użytkownicy.
+`exec` is the program path. Each `arg` is one argument. The shell does not automatically interpret pipes, variables, or redirections. To run a script, set `exec = /bin/slopsh` and then `arg = /path/to/script`. Use files that other users cannot modify.
 
-| Typ | Kiedy start jest zakończony | Limit |
+| Type | When startup is complete | Limit |
 |---|---|---|
-| `simple` | Po uruchomieniu procesu; powinien pozostać na pierwszym planie | Bez oczekiwania na gotowość aplikacji |
-| `oneshot` | Gdy program zakończy się kodem 0 | `start_timeout` domyślnie 30 s, `0` wyłącza limit |
-| `notify` | Po `READY=1` z sesji usługi na gnieździe `NOTIFY_SOCKET` | `ready_timeout` od 1 do 3600 s, domyślnie 30 s |
+| `simple` | When the process starts; it should remain in the foreground | No application readiness wait |
+| `oneshot` | When the program exits with status 0 | `start_timeout` defaults to 30 s; `0` disables it |
+| `notify` | After `READY=1` from the service session on the `NOTIFY_SOCKET` socket | `ready_timeout` from 1 to 3600 s, default 30 s |
 
-- `restart = no`, `on-failure` lub `always`. Dla `oneshot` dopuszczalne jest tylko `no`. `restart_delay` określa początkowe opóźnienie w sekundach. Kolejne szybkie awarie wydłużają przerwę.
-- `stop_timeout` określa czas między SIGTERM i wymuszonym SIGKILL. Domyślnie 5 s.
-- `workdir` wymaga ścieżki bezwzględnej. `user` wybiera konto, `group` można podać razem z `user`. Dla własnego długotrwałego procesu wybierz [[slopuser|osobne konto]] o minimalnych uprawnieniach.
-- `console = no` kieruje wyjście do dziennika, `yes` dodatkowo na konsolę. `interactive` przypisuje terminal bezpośrednio procesowi typu `simple`. Taka sesja nie trafia do dziennika. `tty` wybiera `tty1`–`tty63` lub `ttyS0`–`ttyS3` dla sesji interaktywnej.
+- `restart = no`, `on-failure`, or `always`. For `oneshot`, only `no` is allowed. `restart_delay` sets the initial delay in seconds. Repeated rapid failures lengthen the pause.
+- `stop_timeout` sets the time between SIGTERM and forced SIGKILL. Default: 5 s.
+- `workdir` requires an absolute path. `user` selects an account; `group` may be given together with `user`. For your own long-running process, choose [[slopuser|a separate account]] with minimal privileges.
+- `console = no` sends output to the journal; `yes` also sends it to the console. `interactive` assigns a terminal directly to a `simple` process. Such a session does not go to the journal. `tty` selects `tty1`–`tty63` or `ttyS0`–`ttyS3` for an interactive session.
 
-## Zależności
+## Dependencies
 
-`after = logger network` ustala kolejność. `requires = network` dodatkowo uzależnia start od powodzenia `network`. Gdy wymagana usługa przestanie działać i nie zostanie przywrócona, slopinit zatrzyma zależne usługi, zaczynając od tych najbardziej oddalonych w łańcuchu.
+`after = logger network` sets ordering. `requires = network` also makes startup conditional on `network` succeeding. If a required service stops and is not restored, slopinit stops dependent services, starting with those farthest down the chain.
 
-W `make run` jednostka `network` wymaga `modules`, a `shell` ma tylko `after = logger network`. Dlatego nawet po błędzie konfiguracji sieci można otworzyć konsolę i zbadać `slopctl status modules`, `slopctl status network` oraz `sloplog -u network`.
+In `make run`, the `network` unit requires `modules`, while `shell` has only `after = logger network`. Therefore, even after a network configuration error, you can open a console and inspect `slopctl status modules`, `slopctl status network`, and `sloplog -u network`.
 
-## Przeładowanie
+## Reloading
 
-Pełne `slopctl reload` wykrywa nowe jednostki, uruchamia nowo włączone, zatrzymuje usunięte lub wyłączone i restartuje działające jednostki ze zmienioną definicją. Wypisuje przy każdej `started`, `stopped`, `restarted`, `unchanged` lub `failed`. Wariant `slopctl reload NAZWA` działa dla znanej, włączonej jednostki. Po zmianie samego pliku konfiguracji programu zwykle potrzebny jest restart tego programu.
+A full `slopctl reload` discovers new units, starts newly enabled ones, stops removed or disabled ones, and restarts running units whose definition changed. It prints `started`, `stopped`, `restarted`, `unchanged`, or `failed` for each. The form `slopctl reload NAME` works for a known, enabled unit. After changing only a program's configuration file, restarting that program is usually needed.
 
-> Przed zmianą `shell` lub `getty` zapewnij sobie drugą konsolę. Restart jednostki, w której pracujesz, może przerwać sesję. W obrazach RAM wszelkie zmiany definicji znikną po wyłączeniu.
+> Before changing `shell` or `getty`, make sure you have a second console. Restarting the unit you are working in may terminate your session. In RAM images, all definition changes disappear when the machine is powered off.
 
-Źródła: [architektura usług, §6](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/ARCHITECTURE.md), [parser jednostek](https://github.com/Slopinux/slopinux/blob/1a2d7274/slopinit/service.c), `slopinit/control.c`, `config/slop/services-run/`.
+Sources: [service architecture, §6](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/ARCHITECTURE.md), [unit parser](https://github.com/Slopinux/slopinux/blob/1a2d7274/slopinit/service.c), `slopinit/control.c`, `config/slop/services-run/`.

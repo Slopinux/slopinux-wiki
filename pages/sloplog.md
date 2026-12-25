@@ -1,8 +1,8 @@
-# Dziennik systemowy
+# System journal
 
-`sloplogd` odbiera komunikaty od PID 1, programu logowania i aplikacji. `sloplog` odczytuje je przez gniazdo `/run/slop/logq.sock`. Wykonuj zapytania jako root wewnątrz Slopinuksa.
+`sloplogd` receives messages from PID 1, the login program, and applications. `sloplog` reads them through the `/run/slop/logq.sock` socket. Run queries as root inside Slopinux.
 
-## Czytanie dziennika
+## Reading the journal
 
 ```sh
 slopctl status logger
@@ -11,33 +11,33 @@ sloplog -u slopinit -n 5
 sloplog -u login -f
 ```
 
-Ostatnie polecenie śledzi zdarzenia logowania. Zakończ je przez `Ctrl-C`. W `make run` brak wpisów `login` jest normalny: obraz startuje bez uwierzytelniania. Aby zobaczyć działanie filtra, użyj [[slopinit#własna-usługa|jednostki próbnej]].
+The last command follows login events. Stop it with `Ctrl-C`. In `make run`, the absence of `login` entries is normal: the image boots without authentication. To see the filter work, use a [[slopinit#custom-service|test unit]].
 
-| Opcja | Działanie |
+| Option | Action |
 |---|---|
-| `-n N` | Pokaż końcowe N rekordów |
-| `-u NAZWA` | Filtruj po nazwie usługi, np. `network` |
-| `-i IDENT` | Wybierz identyfikator nadawcy aplikacji z `/dev/log` |
-| `-f` | Obserwuj nowe wpisy; bez podania liczby zacznij od ostatnich 10 |
+| `-n N` | Show the last N records |
+| `-u NAME` | Filter by service name, for example `network` |
+| `-i IDENT` | Select an application sender identifier from `/dev/log` |
+| `-f` | Follow new entries; without a count, start with the last 10 |
 
-Kod wyjścia `2` oznacza błąd składni, `1` błąd zapytania. Wpisy `devlog:…` zawierają dane o nadawcy. Nadanie komunikatowi identyfikatora `login` nie robi z niego zaufanego komunikatu programu logowania.
+Exit code `2` means a syntax error; `1` means a query error. Entries `devlog:…` contain sender data. Giving a message the identifier `login` does not make it a trusted message from the login program.
 
-## Gdzie szukać komunikatu
+## Where to look for a message
 
-- **Uruchamianie usług:** `sloplog -u slopinit` oraz `slopctl status NAZWA`. Samo wyjście programu filtruj przez `sloplog -u NAZWA`.
-- **Konsola interaktywna:** wyjście usługi `console = interactive` trafia bezpośrednio do terminala. Przy `make run` osobny zapis portu szeregowego znajduje się na hoście w `build/logs/`.
-- **Jądro:** w gościu użyj `dmesg` z odpowiednimi uprawnieniami. Demon nie zbiera bufora jądra.
-- **Awaria demona:** sprawdź stan `logger`. PID 1 ma kolejkę do 64 KiB łącznie i do 16 KiB na nazwę usługi. Po zapełnieniu kolejki może odrzucać rekordy; po odzyskaniu połączenia raportuje straty.
+- **Service startup:** `sloplog -u slopinit` and `slopctl status NAME`. Filter the program's own output with `sloplog -u NAME`.
+- **Interactive console:** output of a `console = interactive` service goes directly to the terminal. In `make run`, a separate serial-port log is on the host under `build/logs/`.
+- **Kernel:** in the guest, use `dmesg` with appropriate privileges. The daemon does not collect the kernel buffer.
+- **Daemon failure:** check the state of `logger`. PID 1 has a queue of up to 64 KiB in total and up to 16 KiB per service name. Once the queue fills, records may be dropped; after the connection recovers, losses are reported.
 
-## Pliki i rotacja
+## Files and rotation
 
-Katalog `/var/log/slop/` ma tryb `0700`. Plik `journal.log` zawiera rekordy z sumami kontrolnymi. Rekordy z `/dev/log` i usług zwykłych użytkowników trafiają do `untrusted/journal.log` z oddzielną rotacją. Do odczytu korzystaj z `sloplog`. Demon synchronizuje wpisy i potrafi odzyskać dziennik po urwaniu końcowego rekordu.
+The `/var/log/slop/` directory has mode `0700`. The `journal.log` file contains records with checksums. Records from `/dev/log` and regular-user services go to `untrusted/journal.log` with separate rotation. Use `sloplog` to read them. The daemon syncs entries and can recover the journal after a truncated final record.
 
-W obrazie dyskowym dziennik przetrwa ponowny rozruch. W `make run` przetrwa restart samej usługi `logger`, ale zniknie po zamknięciu maszyny.
+On a disk image, the journal survives a reboot. In `make run`, it survives restarting the `logger` service itself, but disappears when the machine is powered off.
 
-## Konfiguracja
+## Configuration
 
-Plik `/etc/slop/sloplog.conf` w dostarczonym obrazie zawiera:
+In the supplied image, `/etc/slop/sloplog.conf` contains:
 
 ```ini
 max_file_size = 1048576
@@ -46,15 +46,15 @@ rate = 100
 burst = 200
 ```
 
-| Klucz | Zakres i jednostka |
+| Key | Range and unit |
 |---|---|
-| `max_file_size` | 8192–67108864 bajtów na plik |
-| `keep_files` | 1–64 plików łącznie, wliczając bieżące |
-| `rate` | 1–1000000 odnowionych jednostek limitu na sekundę na UID |
-| `burst` | 1–1000000 komunikatów w jednorazowej serii przy pełnym limicie |
+| `max_file_size` | 8192–67108864 bytes per file |
+| `keep_files` | 1–64 files total, including current files |
+| `rate` | 1–1000000 replenished limit units per second per UID |
+| `burst` | 1–1000000 messages in a one-time burst at the full limit |
 
-Przy czterech plikach po dwa przypadają na każdą część dziennika. Dla niezaufanych wpisów przydział to połowa `keep_files` zaokrąglona w dół. Ustawienie `1` nie zostawia miejsca na tę część. Limit rozmiaru pojedynczego datagramu `/dev/log` wynosi 4 KiB.
+With four files, two go to each part of the journal. For untrusted entries the allocation is half of `keep_files`, rounded down. Setting `1` leaves no space for that part. The size limit for a single `/dev/log` datagram is 4 KiB.
 
-Zachowaj kopię sprawnej konfiguracji. Po zmianie jako root wykonaj `slopctl restart logger`, sprawdź `slopctl status logger` i odczytaj nowe wpisy. `slopctl reload logger` dotyczy definicji usługi, a nie zawartości `sloplog.conf`.
+Keep a copy of a working configuration. After changing it as root, run `slopctl restart logger`, check `slopctl status logger`, and read the new entries. `slopctl reload logger` concerns the service definition, not the contents of `sloplog.conf`.
 
-Źródła: [ustawienia domyślne](https://github.com/Slopinux/slopinux/blob/1a2d7274/config/slop/sloplog.conf), [kod dziennika](https://github.com/Slopinux/slopinux/tree/1a2d7274/sloplog), `docs/ARCHITECTURE.md` §6.
+Sources: [default settings](https://github.com/Slopinux/slopinux/blob/1a2d7274/config/slop/sloplog.conf), [journal code](https://github.com/Slopinux/slopinux/tree/1a2d7274/sloplog), `docs/ARCHITECTURE.md` §6.

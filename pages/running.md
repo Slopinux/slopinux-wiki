@@ -1,0 +1,57 @@
+# Running in QEMU
+
+The shortest path to a shell is `make run` from the Slopinux directory on the host. QEMU loads the kernel directly and unpacks the filesystem into RAM. You can repeat experiments without installing the system on a disk.
+
+## Run variants
+
+| Host target | Where to type commands | What it starts |
+|---|---|---|
+| `make run` or `make run-slopsh` | Host terminal, `ttyS0` | Root shell and virtio networking with NAT |
+| `make run-login` | Host terminal | Login console with test accounts |
+| `make run-vga` | QEMU window, `tty1` | Shell on VGA; kernel messages remain on the serial port |
+| `make run-vga-login` | `tty1` and `ttyS0` | Two independent login prompts |
+| `make run-gfx` | Host terminal first | Shell controlling [[slopgfx|graphics]] in the QEMU window |
+
+`make run-slophello` runs a minimal test program. After `Slopinux slophello: boot ok`, the machine powers off. This helps distinguish a kernel boot problem from a service problem.
+
+## First session
+
+After [[building|preparing the host]], run `make run` on it. Among the messages, expect `slopinit: boot (pid 1)`, then `slopinit: boot complete (4 unit(s))` and `slopsh$`. From that point on, type commands in the guest.
+
+```sh
+whoami
+uname -r
+slopctl list
+slopnet check
+```
+
+`whoami` should print `root`. The `$` sign is part of the default [[slopsh]] prompt even for UID 0. `uname -r` shows the kernel version QEMU booted.
+
+| Unit | Usual state after boot | Meaning |
+|---|---|---|
+| `logger` | `running` | The [[sloplog|journal]] is running |
+| `modules` | `exited` | Module loading finished |
+| `network` | `exited` | Address, route, and DNS setup finished |
+| `shell` | `running` | An interactive console is open |
+
+Both exited services are one-shot tasks. Check `slopctl status network`: on success, the `exit` field is `0`. The shell being present does not prove that [[slopnet|network]] configuration succeeded.
+
+## What the image contains
+
+Check `ls /bin`. In `make run`, available tools include [[slopbox]], `slopctl`, `sloplog`, and `slopnet`. To use `spam`, `slopuser`, or `slopfetch`, choose [[live|Live]] or a [[installation|disk image]]. Building an additional program into `build/bin/` on the host does not copy it into the guest automatically.
+
+Every `make run` session starts from the archive `build/run-initramfs.cpio`. Files created in the guest disappear after shutdown, even if you write them in `/etc` or `/home`. The console log remains on the host in `build/logs/`. Avoid entering secrets during experiments.
+
+## Acceleration and display
+
+The startup script uses KVM when its availability test succeeds. Otherwise it uses slower TCG emulation. The chosen mode appears on the line `run: accelerator:`. To compare behavior without KVM, run `make run QEMU_ACCEL=tcg` on the host.
+
+For variants with a window, you can choose `QEMU_DISPLAY=gtk` or `QEMU_DISPLAY=sdl`, provided QEMU has the respective module. `QEMU_DISPLAY=none` hides the window; with a shell only on VGA, it is not convenient to use.
+
+## Shutdown
+
+On the root console, type `slopctl poweroff`. Wait for `slopinit: powering off` and the return to the host shell. In `make run`, the message `shell did not stop, sending SIGKILL` may appear during a normal shutdown: the interactive shell ignores SIGTERM, and the unit has one second to finish.
+
+`exit` or `Ctrl-D` on an empty line closes only the shell. The `shell` unit has `restart = always`, so the prompt returns after a moment. The emergency sequence `Ctrl-A`, then `X` terminates QEMU in `-nographic` mode. With a writable disk attached, interrupting the machine risks data loss.
+
+Sources: `Makefile` (`run` target), `scripts/run-qemu.sh`, [initramfs creation](https://github.com/Slopinux/slopinux/blob/1a2d7274/scripts/make-slopinit-initramfs.sh), [development image services](https://github.com/Slopinux/slopinux/tree/1a2d7274/config/slop/services-run/available).

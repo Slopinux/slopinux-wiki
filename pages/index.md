@@ -1,41 +1,41 @@
 # Slopinux
 
-Slopinux to eksperymentalna dystrybucja Linuksa dla x86-64. AI tworzy od zera jej podstawową przestrzeń użytkownika, w tym bibliotekę C, powłokę i menedżer pakietów.
+Slopinux is an experimental Linux distribution for x86-64. AI builds its base userspace from scratch, including the C library, shell, and package manager.
 
-## Pierwsze uruchomienie
+## First boot
 
-Na **hoście** z Linuksem przygotuj [[budowanie#wymagania|narzędzia i jądro]]. W głównym katalogu [repozytorium Slopinuksa](https://github.com/Slopinux/slopinux) wykonaj:
+On a Linux **host**, prepare [[building#requirements|the tools and kernel]]. In the main [Slopinux repository](https://github.com/Slopinux/slopinux) directory, run:
 
 ```console
 make check-env
 make run
 ```
 
-Gdy zobaczysz `slopsh$`, pracujesz już w **gościu**. Sprawdź `whoami`, `slopctl list` i `slopnet check`. Zakończ sesję poleceniem `slopctl poweroff`. Ten obraz działa w RAM i daje dostęp do konta root bez hasła.
+When you see `slopsh$`, you are already in the **guest**. Check `whoami`, `slopctl list`, and `slopnet check`. End the session with `slopctl poweroff`. This image runs in RAM and gives access to a root account without a password.
 
-## Wybór obrazu
+## Choosing an image
 
-| Chcę… | Od czego zacząć |
+| I want to… | Where to start |
 |---|---|
-| Wypróbować powłokę i sieć | [[uruchamianie|Konsola QEMU]] — `make run` |
-| Otworzyć pulpit z terminalem | [[slopgfx|Grafika]] — `make run-gfx` |
-| Uruchomić system z ISO bez instalowania | [[live]] — `make live-iso` |
-| Zachować konta i pliki po restarcie | [[instalacja|Instalacja na dysku wirtualnym]] — `make iso` |
-| Znaleźć przyczynę błędu | [[diagnostyka]] — od budowania do logowania |
+| Try the shell and networking | [[running|QEMU console]] — `make run` |
+| Open a desktop with a terminal | [[slopgfx|Graphics]] — `make run-gfx` |
+| Run the system from an ISO without installing | [[live]] — `make live-iso` |
+| Keep accounts and files across restarts | [[installation|Installing to a virtual disk]] — `make iso` |
+| Find the cause of an error | [[diagnostics]] — from building to login |
 
-## Administracja
+## Administration
 
-- [[slopuser|Konta i hasła]]: tworzenie użytkownika, blokada konta i kontrola baz.
-- [[slopinit|Usługi]]: definicje, autostart, zależności i przeładowanie. [[sloplog|Dziennik]]: filtrowanie i rotacja.
-- [[slopnet|Sieć]]: konfiguracja interfejsów, routing, DHCP i DNS.
-- [[spam|Pakiety]]: profile, wersje i wycofywanie zmian. [[repozytoria|Repozytoria]]: zaufanie, metadane i wyszukiwanie.
+- [[slopuser|Accounts and passwords]]: creating a user, locking an account, and checking databases.
+- [[slopinit|Services]]: definitions, autostart, dependencies, and reloading. [[sloplog|Journal]]: filtering and rotation.
+- [[slopnet|Network]]: interface configuration, routing, DHCP, and DNS.
+- [[spam|Packages]]: profiles, versions, and rolling back changes. [[repositories|Repositories]]: trust, metadata, and searching.
 
-## Korzystanie z systemu
+## Using the system
 
-[[slopsh]] opisuje edycję poleceń, historię i zadania w tle. W artykule [[skrypty]] znajdziesz przykłady przekierowań i obsługi błędów. [[slopbox]] zawiera zestaw poleceń do pracy z plikami, tekstem i procesami. Informacje o bieżącym systemie wyświetla [[slopfetch]].
+[[slopsh]] covers command editing, history, and background jobs. In [[scripts]] you will find examples of redirection and error handling. [[slopbox]] includes a set of commands for working with files, text, and processes. [[slopfetch]] shows information about the current system.
 
-## Dla programistów
+## For developers
 
-[[architektura]] prowadzi od programu rozruchowego do pierwszego procesu i opisuje układ katalogów. Zobacz też [[sloplibc|bibliotekę C]], [[slopcc|kompilator C]], [[testowanie|zestawy testów]] oraz [[edycja|edycję wiki]].
+[[architecture]] walks from the boot loader to the first process and describes the directory layout. See also the [[sloplibc|C library]], [[slopcc|C compiler]], [[testing|test suites]], and [[editing|editing the wiki]].
 
-Stan na 25 grudnia 2026 r. Wiki opisuje [kod systemu z rewizji 1a2d7274](https://github.com/Slopinux/slopinux/tree/1a2d727409d21820f6753cc6bee67eb63fe8d572) z uzupełnieniami dokumentacji do `bdd52d74`. Projekt jest w fazie rozwoju. Instrukcja instalacji dotyczy odizolowanej maszyny wirtualnej. Ścieżki `docs/`, `scripts/` i `config/` w artykułach odnoszą się do repozytorium systemu.
+As of December 25, 2026, the wiki describes [the system code at revision 1a2d7274](https://github.com/Slopinux/slopinux/tree/1a2d727409d21820f6753cc6bee67eb63fe8d572) with documentation updates through `bdd52d74`. The project is under development. The installation guide targets an isolated virtual machine. Paths `docs/`, `scripts/`, and `config/` in articles refer to the system repository.

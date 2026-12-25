@@ -1,62 +1,62 @@
-# Pulpit slopgfx
+# The slopgfx desktop
 
-slopgfx obsługuje wyświetlanie obrazu i proste okna w Slopinuksie. Do pierwszej próby wybierz obraz graficzny QEMU lub naciśnij `G` w menu [[live|Live]].
+slopgfx provides display output and simple windows in Slopinux. For a first try, choose a QEMU graphical display or press `G` in the [[live|Live]] menu.
 
-## Uruchamianie
+## Starting
 
-Na hoście uruchom `make run-gfx QEMU_DISPLAY=gtk`. Otworzy się okno QEMU. Początkowe polecenia wpisuj w **terminalu, w którym działa make**, przy znaku zachęty gościa:
+On the host, run `make run-gfx QEMU_DISPLAY=gtk`. A QEMU window opens. Enter the initial commands in the **terminal running make**, at the guest prompt:
 
 ```sh
 slopgfx info
 slopgfx desktop terminal
 ```
 
-`info` podaje rozdzielczość, liczbę bitów na piksel i rozmiar wiersza bufora. Po otwarciu okna terminala kliknij ekran QEMU i wpisz `id`. W sesji demonstracyjnej powłoka graficzna działa jako UID 65534 z `HOME=/`, `PATH=/bin` i `TERM=slopterm`. Powłoka szeregowa pozostaje sesją roota.
+`info` reports resolution, bits per pixel, and the framebuffer stride. After opening the terminal window, click the QEMU screen and type `id`. In the demo session, the graphical shell runs as UID 65534 with `HOME=/`, `PATH=/bin`, and `TERM=slopterm`. The serial shell remains a root session.
 
-Pulpit wymaga aktywnej, wolnej konsoli `tty1`, dostępu roota do urządzeń, klawiatury i myszy evdev oraz `/dev/fb0` w formacie XRGB8888 o rozdzielczości od 640×480 do 4096×2160.
+The desktop needs an active, unused `tty1` console, root access to input and evdev keyboard/mouse devices, and a 32-bit XRGB8888 `/dev/fb0` framebuffer with resolution from 640×480 to 4096×2160.
 
-## Okna i skróty
+## Windows and shortcuts
 
-Do skrótów pulpitu służy **lewy Alt**. Po zamknięciu ostatniego okna możesz otworzyć następne z menu Apps.
+**Left Alt** activates desktop shortcuts. After the last window is closed, you can open another from the Apps menu.
 
-| Skrót | Działanie |
+| Shortcut | Action |
 |---|---|
-| `F1` | Otwórz Apps; wybierz pozycję strzałkami i Enter |
-| `Alt-T` | Nowy terminal |
-| `Alt-Tab` | Przejdź do następnego widocznego okna |
-| `Alt-1` do `Alt-6` | Wybierz lub przywróć okno, ponownie naciśnij, aby je zminimalizować |
-| `Alt-F9`, `Alt-F10` | Minimalizuj lub przełącz maksymalizację |
-| `Alt-F4` | Zamknij aktywne okno |
-| `Esc` | Zamknij otwarte menu, a poza nim zakończ pulpit |
-| `F2` | Zakończ sesję graficzną i przełącz konsolę; w Live wróć do powłoki roota |
+| `F1` | Open Apps; choose an item with arrows and Enter |
+| `Alt-T` | New terminal |
+| `Alt-Tab` | Move to the next visible window |
+| `Alt-1` to `Alt-6` | Select or restore a window; press again to minimize it |
+| `Alt-F9`, `Alt-F10` | Minimize or toggle maximize |
+| `Alt-F4` | Close the active window |
+| `Esc` | Close an open menu, or exit the desktop when no menu is open |
+| `F2` | End the graphical session and switch consoles; in Live, return to the root shell |
 
-Przeciągaj pasek tytułu, aby przesunąć okno, lub biały dolny prawy narożnik, aby zmienić rozmiar. Limit sześciu okien obejmuje też zminimalizowane procesy. Jeśli nowy program się nie otwiera, zamknij nieużywane okno.
+Drag the title bar to move a window, or the white bottom-right corner to resize it. The six-window limit includes minimized processes. If a new program does not open, close an unused window.
 
-## Terminal i polskie znaki
+## Terminal and Polish characters
 
-`slopgfx desktop terminal terminal` otwiera dwie osobne sesje PTY. `exit` lub `Ctrl-D` na pustym wierszu zamyka bieżący terminal. `Shift-Page Up` i `Shift-Page Down` przeglądają do 256 wierszy historii ekranu. Pisanie wraca do bieżącego wyjścia.
+`slopgfx desktop terminal terminal` opens two separate PTY sessions. `exit` or `Ctrl-D` on an empty line closes the current terminal. `Shift-Page Up` and `Shift-Page Down` scroll through up to 256 lines of screen history. Typing returns to the current output.
 
-Użyj prawego Alt z `a c e l n o s x z`, aby wpisać `ą ć ę ł ń ó ś ź ż`. Shift daje wielkie litery. Spróbuj `echo Łódź`. Znaki spoza obsługiwanego zestawu mogą wyglądać jak `?`. Terminal nie układa znaków dwukomórkowych.
+Use right Alt with `a c e l n o s x z` to type `ą ć ę ł ń ó ś ź ż`. Shift produces uppercase letters. Try `echo Łódź`. Characters outside the supported set may appear as `?`. The terminal does not compose double-width characters.
 
-## Aplikacje
+## Applications
 
-- **SlopFiles** (`slopgfx desktop files`) zaczyna w `/`. Strzałki zmieniają zaznaczenie, Enter otwiera katalog, Backspace przechodzi wyżej, F5 odświeża. Program wyświetla metadane, nie podąża za dowiązaniami symbolicznymi. `partial` może oznaczać m.in. przekroczenie 512 wpisów.
-- **SlopPad** (`slopgfx desktop pad`) otwiera pustą notatkę. `Ctrl-S` zapisuje nową kopię `/tmp/pad-PID-N.txt`; nazwę odczytasz w stopce. Limit to 128 wierszy po 64 komórki. Program nie otwiera ponownie zapisanej notatki i nie pyta o zapis przy zamykaniu. Kopie w `/tmp` znikną po restarcie.
-- **Counter i Palette** (`slopgfx desktop counter palette`) pokazują dwa niezależne procesy. `slopgfx desktop bars` otwiera demonstrację kolorów.
+- **SlopFiles** (`slopgfx desktop files`) starts in `/`. Arrows move the selection, Enter opens a directory, Backspace goes up, and F5 refreshes. The program displays metadata and does not follow symbolic links. `partial` may indicate, among other things, that the 512-entry limit was exceeded.
+- **SlopPad** (`slopgfx desktop pad`) opens an empty note. `Ctrl-S` saves a new copy at `/tmp/pad-PID-N.txt`; the name is shown in the status bar. The limit is 128 lines of 64 cells. The program does not reopen a saved note and does not ask to save on close. Copies in `/tmp` disappear after a restart.
+- **Counter and Palette** (`slopgfx desktop counter palette`) show two independent processes. `slopgfx desktop bars` opens a color demo.
 
-## Obrazy
+## Images
 
-W obrazie `run-gfx` zakończ pulpit i wykonaj w konsoli szeregowej:
+In the `run-gfx` image, exit the desktop and run in the serial console:
 
 ```sh
 slopgfx image /etc/slop/test.ppm --fit --hold 5
 slopgfx view /etc/slop/alpha.png --background 0000ff
 ```
 
-`image` wyświetla obraz na określony czas. `view` otwiera jeden plik PNG, BMP lub PPM P6. W oknie QEMU użyj `F` do dopasowania, `1` do skali 1:1, `+` i `-` do zmiany skali, strzałek do przesuwania, `H` do ukrycia opisu oraz `Q` do wyjścia.
+`image` displays an image for a set time. `view` opens one PNG, BMP, or PPM P6 file. In the QEMU window, use `F` to fit, `1` for 1:1 scale, `+` and `-` to change zoom, arrows to pan, `H` to hide the description, and `Q` to exit.
 
-## Rozwiązywanie problemów
+## Troubleshooting
 
-Brak `/dev/fb0` sprawdź poleceniami `slopctl status modules-gpu` i `dmesg` w obrazie graficznym. Przy problemach z urządzeniami porównaj `ls /dev/input` z wynikiem po ponownym uruchomieniu `make run-gfx`. `make run-vga` uruchamia inny obraz. Tryb `slopgfx desktop --kms` dodatkowo potrzebuje odpowiedniego urządzenia DRM; zacznij od zwykłego `desktop`.
+If `/dev/fb0` is missing, check `slopctl status modules-gpu` and `dmesg` in the graphical image. For device problems, compare `ls /dev/input` with the result after restarting `make run-gfx`. `make run-vga` starts a different image. `slopgfx desktop --kms` additionally needs a suitable DRM device; start with plain `desktop`.
 
-Źródła: [podręcznik slopgfx](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/slopgfx/README.md) (Desktop, Terminal, SlopPad, SlopFiles), `config/slop/services-gfx/`, `config/slop/live/`.
+Sources: [slopgfx manual](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/slopgfx/README.md) (Desktop, Terminal, SlopPad, SlopFiles), `config/slop/services-gfx/`, `config/slop/live/`.
