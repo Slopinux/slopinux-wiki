@@ -90,4 +90,4 @@ done
 
 Use `$(...)` instead of backticks. A compound simple command may contain at most 256 words and redirections. Pass larger data sets through program input.
 
-Sources: [slopsh syntax](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/slopsh/README.md) (Syntax and execution, Shell options, Deviations from POSIX), [test script](https://github.com/Slopinux/slopinux/blob/1a2d7274/tests/slopsh/posix.sl).
+Sources: [slopsh syntax](https://github.com/Slopinux/slopsh/blob/e65f2113abb32c7789491793ad01ae48d78127ea/docs/slopsh/README.md) (Syntax and execution, Shell options, Deviations from POSIX), [test script](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/tests/slopsh/posix.sl). See [[slopsh#limits-and-gaps|slopsh limits]] for the full list of unsupported features.

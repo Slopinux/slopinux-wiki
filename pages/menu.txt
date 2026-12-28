@@ -1,29 +1,31 @@
-# Getting started
+@only
+# Start here
 index Home
 building Building
 running QEMU
-live Slopinux Live
 installation Installation
+live Slopinux Live
 diagnostics Diagnostics
 
-# Administration
-slopuser Accounts and login
+# System
 slopinit Services
 sloplog Journal
+slopuser Users and login
 slopnet Network
-spam Packages
-repositories Repositories
-
-# Using the system
-slopsh Shell
-scripts Scripts
-slopbox Tools
 slopgfx Desktop
+spam Packages
+repositories SPAM repositories
+
+# Shell and tools
+slopsh Shell
+scripts Shell scripts
+slopbox Tools
 slopfetch slopfetch
 
 # Development
-architecture
-sloplibc
-slopcc
-testing
-editing
+architecture Architecture
+contributing Contributing
+sloplibc C library
+slopcc C compiler
+testing Testing
+editing Editing the wiki

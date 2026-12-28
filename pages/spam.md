@@ -1,6 +1,9 @@
 # SPAM
+[[Alias:Packages]]
 
 SPAM (Slop PAckage Manager) installs signed `.slpkg` archives, resolves dependencies, and keeps successive profile states. The `spam` program is in [[live|Live]] and on the [[installation|UEFI disk]]. The `make run` image does not include this command.
+
+At the December 28, 2026 snapshot, SPAM is developed in [its own repository](https://github.com/Slopinux/spam) and version 0.1.1 is published in the `core` and `dev` channels. It supports signed local, HTTP and HTTPS repositories with mirrors, publishing and key rotation, removal records, history/rollback/clean, outdated/upgrade, lockfiles, export/import, configuration files, `doctor`, `env shell`, completion, metapackages and `cache clean`. `spam build NAME` and `spam install --build NAME` build a signed recipe from a repository in an isolated sandbox whose seccomp filter is mandatory. Recipes may fetch HTTPS sources with an explicit `--ca` file. Named groups are postponed and cross-compilation is not built.
 
 [[#scope-and-profile]] · [[#local-installation]] · [[#versions]] · [[#upgrading]] · [[#removal]] · [[#rolling-back-changes]]
 
@@ -114,4 +117,4 @@ spam rollback --dry-run
 - `spam export ~/packages.txt` saves a list of explicitly installed names and versions. `spam import ~/packages.txt --profile work` uses available repositories. Export does not include the archives themselves.
 - If a program is on the list but the shell cannot find it, check the scope, profile, `spam files NAME`, and `printf '%s\n' "$PATH"`. After changing a version, check `spam current NAME`.
 
-Sources: [SPAM client documentation](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/spam/README.md) (Local CLI, Dependencies, Versions, Scopes and profiles, History, Upgrades), `docs/spam/BOOTSTRAP.md` in revision `bdd52d74`.
+Sources: [SPAM client documentation](https://github.com/Slopinux/spam/blob/460658f71c22471ff5421de9f4023d923d83da3b/docs/spam/README.md) (Local CLI, Dependencies, Versions, Scopes and profiles, History, Upgrades), [SPAM repository](https://github.com/Slopinux/spam), [architecture notes](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ARCHITECTURE.md), `docs/spam/BOOTSTRAP.md` at revision `22baa53b`. See also [[repositories]] for package sources.

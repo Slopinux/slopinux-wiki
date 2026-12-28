@@ -2,6 +2,8 @@
 
 A repository provides metadata, archives, and optionally build recipes. This article covers the [[spam]] client. Use the same account and [[spam#scope-and-profile|scope]] throughout the procedure.
 
+At the December 28, 2026 snapshot, the live test repositories are separate channels under `https://spam.piwo.ovh`: `core` has the twelve programs of the base system as binaries; `dev` has newer releases, the C library, `slopcc`, `slopfetch` and `slopmatrix`, most of them also as recipes; `extra` and `community` are empty. Packages are signed by an owner on their own computer, except those of `slophello`, which its CI signs. This is test infrastructure, not a production trust root, and the cryptography has not had an independent review. The former `main` channel was withdrawn.
+
 ## Before adding a source
 
 1. Check `spam repo list`. Repositories are used in the order they were added. The first one containing a package name determines the source for that name. A later source may contain a newer version and still not be selected.
@@ -24,7 +26,7 @@ Use an absolute path without `.` or `..` components. Repositories are shared by 
 
 ## HTTPS source
 
-The example refers to the `dev` test channel. Before use, check the current address, digest, and certificate with the operator. In `docs/spam/LIVE-REPO.md` at the revision listed on the home page, the following was published:
+The example refers to the `dev` test channel. Before use, check the current address, digest, and certificate with the operator. In [`docs/spam/LIVE-REPO.md` at the 22baa53b snapshot](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/spam/LIVE-REPO.md), the following was published:
 
 ```text
 https://spam.piwo.ovh/dev
@@ -70,4 +72,4 @@ After checking the source and version, use `spam install slophello`, then `spam 
 | Expected version is missing | Check source priority, `spam repo list`, `spam info`, and profile pins |
 | Package is visible but command is missing | Compare `spam files NAME`, the active profile, and `PATH` |
 
-Sources: [test channel description](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/spam/LIVE-REPO.md), `docs/spam/README.md` (Repository commands, HTTPS repositories), `docs/sloptls/README.md`. The project's cryptographic implementations have not undergone an independent audit.
+Sources: [test channel description](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/spam/LIVE-REPO.md), [SPAM client documentation](https://github.com/Slopinux/spam/blob/460658f71c22471ff5421de9f4023d923d83da3b/docs/spam/README.md) (Repository commands, HTTPS repositories), [sloptls reference](https://github.com/Slopinux/sloptls/blob/0b6145bd19bc20c3aa56e690ad5f69169702a072/docs/sloptls/README.md), [architecture notes](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ARCHITECTURE.md). The project’s cryptographic implementations have not undergone an independent audit.

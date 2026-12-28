@@ -1,6 +1,6 @@
 # sloplibc
 
-sloplibc provides startup code, C library functions, and the Linux x86-64 kernel interface. Public headers are in `sloplibc/include/`. Before porting a program, check those headers for required declarations and the behavior of the functions you use.
+sloplibc provides startup code, C library functions, and the Linux x86-64 kernel interface. It also supplies allocation, strings, stdio, mathematics, time, identity, terminal and socket interfaces, a re-entrant resolver and timed TCP connect, `mmap`/`ioctl` for framebuffer and DRM access, and native pthread lifecycle with static TLS. Version 0.1.0 is released from [its own repository](https://github.com/Slopinux/sloplibc). Rust components call the C libraries through `sloplibc/rust/ffi.rs`. Public headers are in `include/` in the library repository (the main tree keeps `sloplibc/` while images are built from it). Before porting a program, check those headers for required declarations and the behavior of the functions you use.
 
 ## From startup to main
 
@@ -68,4 +68,4 @@ Expect ELF64 for x86-64, no `INTERP` or `DYNAMIC` segments, no dynamic section, 
 
 On the host, `make libc-test-run` runs the library suites, `make malloc-debug-run` tests allocation and deallocation, and `make run-test-libc` runs tests in QEMU. If a UBSan variant fails, see [[testing#ubsan-trap|how to analyze the trap]].
 
-Sources: [public headers](https://github.com/Slopinux/slopinux/tree/1a2d7274/sloplibc/include), `docs/sloplibc/STATUS.md`, `docs/ARCHITECTURE.md` §§4–6, `scripts/toolchain.mk`, [ELF audit](https://github.com/Slopinux/slopinux/blob/1a2d7274/scripts/elf-audit.py).
+Sources: [sloplibc repository](https://github.com/Slopinux/sloplibc/tree/6a4afdf5a5b4a9c5e29d3feaa0215b7ba8353174), [interface and test inventory](https://github.com/Slopinux/sloplibc/blob/6a4afdf5a5b4a9c5e29d3feaa0215b7ba8353174/docs/sloplibc/STATUS.md), [architecture](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ARCHITECTURE.md), `scripts/toolchain.mk`, [ELF audit](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/scripts/elf-audit.py).

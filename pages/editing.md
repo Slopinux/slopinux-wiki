@@ -112,6 +112,6 @@ make check
 make
 ```
 
-These commands assume the [slopwiki generator](https://github.com/Slopinux/slopwiki) is in `../slopwiki/`. For another location, use `make check SLOPWIKI=/path/to/slopwiki.py` and `make SLOPWIKI=/path/to/slopwiki.py`. New articles appear in the index. Set the order and groups in `pages/menu.txt`.
+These commands assume the [slopwiki generator](https://github.com/Slopinux/slopwiki) is in `../slopwiki/`. For another location, use `make check SLOPWIKI=/path/to/slopwiki.py` and `make SLOPWIKI=/path/to/slopwiki.py`. The build enables full-text search on `all.html`; without JavaScript the complete index still works. New articles appear in the index. Set the order and groups in `pages/menu.txt`, and add a page ID and SVG path to `theme/icons.txt` if you want a distinct menu icon.
 
 `make check` verifies local links and section IDs, among other things, and compares two independent builds. It does not run examples from articles or query external servers. Before publishing, review tables, code blocks, and links in a browser. Edit files in `pages/`; the next build replaces changes in `build/site/`.

@@ -1,6 +1,20 @@
 # Slopinux
 
-Slopinux is an experimental Linux distribution for x86-64. AI builds its base userspace from scratch, including the C library, shell, and package manager.
+Slopinux is an experimental Linux distribution for x86-64. AI agents build its original userspace from scratch on top of the Linux kernel: the C library, PID 1, core utilities, shell, package manager, C compiler, networking and an experimental desktop.
+
+## Current snapshot
+
+This wiki describes the project at the December 28, 2026 snapshot: the main repository at [22baa53b](https://github.com/Slopinux/slopinux/commit/22baa53b98cebef6de4372f36e2e04b10abc8808) and the `main` branch of each component repository on that day.
+
+Stages 1–6 are complete. Stage 7 is deferred; the December 8 security audit findings ([#131–#143](https://github.com/Slopinux/slopinux/issues/131)) and policy issues #115–#119 are closed. Stage 8 is current: SPAM items #1–#13 and compiler items 14a–14n are merged, named groups and cross-compilation are postponed, and owner acceptance of 14k–14n remains open. Stage 9 networking is implemented and system-tested, with the owner’s completion declaration pending. Stage 10 has working disk, installer and Live media tested in QEMU, but there is no image release yet.
+
+The [last completed CI run](https://github.com/Slopinux/slopinux/actions/runs/52207772163) on `main`, at 18a25523, passed all five jobs. The [run for this snapshot](https://github.com/Slopinux/slopinux/actions/runs/52289416972) was pending when checked. The [[testing|testing guide]] covers the 48 QEMU suites and component repositories. This wiki update did not rerun OS tests.
+
+## What runs today
+
+Current x86-64 images boot in QEMU from an initramfs, the Stage 6 ext4 root or UEFI media. [[slopinit]] runs as PID 1; `slopctl` manages services, [[sloplog|sloplog]] queries the persistent journal, and [[slopbox]] provides 43 core utilities. `make run` (alias `make run-slopsh`) boots to [[slopsh]] with job control, editing, networking and DNS through QEMU NAT. The ext4 test root adds console login, [[slopuser|users]], `passwd` and persistence. A disk image, an installer ISO and a Live ISO start through the project’s SlopBoot loader. The Live ISO and a dedicated test image include the [[slopgfx|slopgfx desktop]].
+
+Programs are also published as signed SPAM packages. The live `core` channel has the base programs; `dev` has newer releases, the C library, the [[slopcc|slopcc compiler]] and most recipes. [[repositories|SPAM repositories]] and [[spam|package management]] cover installation, versions and verification. Most components now live in [repositories of their own](contributing#repositories).
 
 ## First boot
 
@@ -13,29 +27,32 @@ make run
 
 When you see `slopsh$`, you are already in the **guest**. Check `whoami`, `slopctl list`, and `slopnet check`. End the session with `slopctl poweroff`. This image runs in RAM and gives access to a root account without a password.
 
-## Choosing an image
+## Choose your path
 
 | I want to… | Where to start |
 |---|---|
-| Try the shell and networking | [[running|QEMU console]] — `make run` |
-| Open a desktop with a terminal | [[slopgfx|Graphics]] — `make run-gfx` |
-| Run the system from an ISO without installing | [[live]] — `make live-iso` |
-| Keep accounts and files across restarts | [[installation|Installing to a virtual disk]] — `make iso` |
-| Find the cause of an error | [[diagnostics]] — from building to login |
+| Build and boot the system | [[building]] and [[running]] |
+| Run a desktop in QEMU or Live | [[slopgfx]] and [[live]] |
+| Keep accounts and files across restarts | [[installation]] |
+| Find the cause of an error | [[diagnostics]] |
+| Use the shell and tools | [[slopsh]], [[scripts]], [[slopbox]], [[slopfetch]] |
+| Manage services, users, networking or packages | [[slopinit]], [[sloplog]], [[slopuser]], [[slopnet]], [[spam]], [[repositories]] |
+| Understand or change the system code | [[architecture]], [[contributing]], [[sloplibc]], [[slopcc]], [[testing]] |
+| Improve this wiki | [[editing]] |
 
-## Administration
+Use [[all|All pages and search]] to browse every article or search titles and full text.
 
-- [[slopuser|Accounts and passwords]]: creating a user, locking an account, and checking databases.
-- [[slopinit|Services]]: definitions, autostart, dependencies, and reloading. [[sloplog|Journal]]: filtering and rotation.
-- [[slopnet|Network]]: interface configuration, routing, DHCP, and DNS.
-- [[spam|Packages]]: profiles, versions, and rolling back changes. [[repositories|Repositories]]: trust, metadata, and searching.
+## Project scope
 
-## Using the system
+The human owner defines scope and reviews results. AI agents implement from specifications and write the build scripts, tests and documentation. GCC, GNU binutils, Python and QEMU are development tools. Bootloaders are outside the userspace boundary, but the media use the project’s own SlopBoot.
 
-[[slopsh]] covers command editing, history, and background jobs. In [[scripts]] you will find examples of redirection and error handling. [[slopbox]] includes a set of commands for working with files, text, and processes. [[slopfetch]] shows information about the current system.
+Slopinux’s own code is MIT-licensed. Stage 5 completed the Unix shell and interactive editing; typed scripting, structured pipelines and structured `slopbox` output are Stage 11. SPAM and `sloptls` are written in Rust using the C [[sloplibc]] and `slopcrypto`; runtime rules permit the selected Rust toolchain’s `core`, `alloc` and `compiler_builtins` libraries, while an optional Rust toolchain package stays out of default images. The base image excludes the optional C compiler package. Full independent reviews of `passwd` and the cryptography are outstanding, and PID 1 still allocates despite the owner’s allocation-free rule.
 
-## For developers
+## Sources and conventions
 
-[[architecture]] walks from the boot loader to the first process and describes the directory layout. See also the [[sloplibc|C library]], [[slopcc|C compiler]], [[testing|test suites]], and [[editing|editing the wiki]].
+Paths such as `docs/`, `scripts/` and `config/` in articles refer to the main [Slopinux repository](https://github.com/Slopinux/slopinux). Links to source files are pinned to snapshot commits where practical. The installation guide targets an isolated virtual machine; privileged Slopinux tools should stay inside QEMU.
 
-As of December 25, 2026, the wiki describes [the system code at revision 1a2d7274](https://github.com/Slopinux/slopinux/tree/1a2d727409d21820f6753cc6bee67eb63fe8d572) with documentation updates through `bdd52d74`. The project is under development. The installation guide targets an isolated virtual machine. Paths `docs/`, `scripts/`, and `config/` in articles refer to the system repository.
+- [Upstream status and test evidence](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/STATUS.md)
+- [Project vision](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/VISION.md)
+- [Roadmap and acceptance criteria](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ROADMAP.md)
+- [Decentralization plan](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/DECENTRALIZATION.md)

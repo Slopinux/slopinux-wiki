@@ -1,6 +1,14 @@
 # Architecture
 
-Slopinux uses the Linux kernel for x86-64. The base userspace programs, from startup code to the package manager, are built in the project. Host compilers, QEMU, and image-building tools run on the host.
+Slopinux targets x86-64 Linux. Its original runtime binaries are static ELF executables that call the Linux kernel through their own syscall layer. Rust components are `#![no_std]` and call the same C libraries through hand-written FFI.
+
+## Runtime boundary
+
+[[sloplibc]] supplies startup code, syscall wrappers, allocation, strings, stdio, mathematics, time, identity, terminal and socket interfaces, a re-entrant resolver and timed TCP connect, `mmap`/`ioctl` for framebuffer and DRM access, and native pthread lifecycle with static TLS. Freestanding C programs link with original project objects. Rust components use only the selected toolchain’s `core`, `alloc` and `compiler_builtins` libraries and call the C libraries through `sloplibc/rust/ffi.rs`. There is no glibc, musl or dynamic loader.
+
+Every runtime binary must pass the automated ELF audit: static x86-64 ELF, no interpreter or dynamic dependencies, and every linker-map input inside the project build tree. The optional R5/R6 Rust toolchain package has a separate package audit and never enters default images or base binaries. See [[sloplibc#elf-audit|the ELF audit]].
+
+Startup code receives the process arguments, environment and auxiliary vector from Linux before handing control to C. The interfaces implemented so far are documented per function in [upstream status](https://github.com/Slopinux/sloplibc/blob/6a4afdf5a5b4a9c5e29d3feaa0215b7ba8353174/docs/sloplibc/STATUS.md).
 
 ## Boot paths
 
@@ -14,16 +22,19 @@ Slopinux uses the Linux kernel for x86-64. The base userspace programs, from sta
 
 The EFI partition contains, among other things, `/vmlinuz` and `/slopboot.conf`. For a disk image, the kernel parameters include `root=/dev/vda2 rw rootfstype=ext4 rootwait init=/init`. Before `/lib` can be accessed, the kernel must be able to read the disk and mount ext4.
 
-### Stage 6 test image
+The Stage 6 test image is separate from the UEFI installer layout: `make stage6-root-image` creates an ext4 filesystem mounted as the whole virtual device `/dev/vda`. The UEFI installation image has a partition table and the main system on `/dev/vda2`. Do not change these paths in the kernel parameters.
 
-`make stage6-root-image` creates a separate ext4 filesystem for durability tests. It contains public test accounts and boots as the root filesystem of the whole virtual device `/dev/vda`. The UEFI installation image has a partition table and the main system on `/dev/vda2`. Do not change these paths in the kernel parameters.
+## Boot flow
 
-## From PID 1 to a command
+- QEMU loads the selected Linux kernel and the project’s initramfs.
+- The kernel starts `/init`, which is [[slopinit]] in the current images.
+- PID 1 sets up its console and environment, mounts `/proc`, `/sys`, `/dev`, `/run` and `/tmp`, and starts enabled services in `after`/`requires` order.
+- For the shell image, a `console = interactive` unit gives [[slopsh]] the console’s terminal as its stdin, stdout, stderr and controlling terminal. A unit may name an explicit `tty = ttyN|ttySN` console.
+- PID 1 reaps children and orphans, handles signals, forwards service output to the journal daemon and coordinates shutdown or reboot. The kernel command-line word `slop.rescue` starts a root slopsh for account-database repair before normal units load.
 
-1. [[slopinit]] prepares `/proc`, `/sys`, `/dev`, `/run`, and `/tmp`, among other things, reads service definitions, and determines their startup order.
-2. `logger` starts [[sloplog|sloplogd]]. In the development image, `modules` loads drivers, `network` runs `slopnet up`, and `shell` opens a console.
-3. In the login image, `getty` prepares the terminal, and `login` checks the [[slopuser|account]], sets the environment and permissions, then executes the user's shell.
-4. After typing `ls /`, the [[slopsh]] shell finds `/bin/ls` on `PATH`. A symlink points to [[slopbox]], which selects the implementation by the invoked name. [[sloplibc]] code mediates between the program and the kernel.
+`make run` and its alias `make run-slopsh` boot the journal, network drivers and static network configuration before an interactive root shell. `make run-test-slopinit` runs the service self-test. `make run-vga` shows the kernel’s VGA text console on `tty1`; `make run-vga-login` places `getty`/`login` on serial and VGA. The Stage 6 root boots from a writable ext4 disk on virtio and provides `getty`/`login`, account tools and a per-user service. `slophello` remains a first-boot regression fixture.
+
+The Stage 10 media boot through UEFI instead: firmware starts SlopBoot from a FAT32 partition, and SlopBoot loads the kernel and, for both ISOs, the initramfs. The Live initramfs runs slopinit with a session in RAM. The installer’s `/init` is `slopinstall`, which writes the disk image. On that disk `slopsetup` runs once as `/init`, creates the first account and then puts slopinit in its place. See [[building#media|the media targets]].
 
 ## Directory layout
 
@@ -43,10 +54,48 @@ The EFI partition contains, among other things, `/vmlinuz` and `/slopboot.conf`.
 
 Programs installed by SPAM go into the profile tree. Their presence in `PATH` does not require changing `/bin`. Only changes to an actually mounted persistent filesystem survive on disk.
 
-## Dependencies and program format
+## Shell and utilities
 
-Base programs are static x86-64 ELF files. C code uses the project's own library and entry point. Components in Rust, including SPAM, use `no_std` mode and an interface to sloplibc. The native Rust toolchain is a separate, optional package. It is not included in default images.
+[[slopbox]] is one audited multi-call binary. `slopbox CMD ARGS...` and 43 command-name symlinks share one dispatcher; each command is a separate source file with success, usage and I/O-error tests. Filesystem, text, process, disk and kernel-log commands include `ls`, `cat`, `grep`, `find`, `sort`, `ps`, `kill`, `mount`, `umount`, `insmod`, `sleep` and `dmesg`, and since late December `xxd`, `hexdump`, `base64`, `cut` and `tee`. Several commands implement documented subsets rather than full POSIX behaviour.
 
-Dependency checking is described in [[sloplibc#elf-audit|the ELF audit]]. The project's own compiler and tools are described in [[slopcc]]. SlopBoot is a separate UEFI program built in PE format.
+[[slopsh]] is a freestanding C shell. The same parser and evaluator serve `-c`, script files and the prompt. It supports variables, concurrent text pipes, ordered redirections, globbing, `$(...)`, `&&`/`||`, `if`/`while`/`for`/`case`, functions, `local`, `cd`, here-documents, arithmetic, parameter operators, script options, traps and job control. Its editor provides history/search, completion, highlighting, suggestions, multiline editing and configurable prompts; Tab completion for `spam` asks `spam completion`. The shell documents its POSIX subset and deviations. See the [[slopsh|shell guide]] and the upstream [language reference](https://github.com/Slopinux/slopsh/blob/e65f2113abb32c7789491793ad01ae48d78127ea/docs/slopsh/README.md).
 
-Sources: [system architecture, chapters 1–7](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/ARCHITECTURE.md), `scripts/stage10.py`, `scripts/make-stage6-root-image.sh`, `scripts/make-slopinit-initramfs.sh`.
+## Packages and versions
+
+SPAM keeps several versions per package in each profile: the default user profile plus named user profiles and a system profile. Each generation contains a database, the default versions merged into `current/tree/`, and `current/aliases/`. Each exact-version alias has a tree containing that version and its dependency closure, so relative links into dependencies work through the alias. Name and SemVer series aliases point to exact entries. All are published through one pointer rename.
+
+`versions NAME`, `current NAME`, `use NAME@SPEC`, `pin NAME[@SPEC]` and `unpin NAME` expose version policy. Installing a dependency leaves an existing default in place. A pinned version cannot be removed; ambiguous series removal is refused. Named/system profiles and automatic `~/.local/bin` integration are merged, and the system profile is on the login `PATH`. New generations use database format 4; format 3 is read and rewritten as format 4, and development formats 1/2 are refused with an explicit error.
+
+SPAM also supports signed local, HTTP and HTTPS repositories with mirrors, publishing and key rotation, removal records, history/rollback/clean, outdated/upgrade, lockfiles, export/import, configuration files, `doctor`, `env shell`, completion, metapackages and `cache clean`. `spam build NAME` and `spam install --build NAME` build a signed recipe from a repository in an isolated sandbox, whose seccomp filter is mandatory. Recipes may fetch HTTPS sources with an explicit `--ca` file. Named groups are postponed and cross-compilation is not built. See [[spam]] and [[repositories]].
+
+The live repositories are separate channels under `https://spam.piwo.ovh`. `core` has the twelve programs of the base system as binaries. `dev` has newer releases, the C library, `slopcc`, `slopfetch` and `slopmatrix`, most of them also as recipes. `extra` and `community` are empty. Packages are signed by an owner on their own computer, except those of `slophello`, which its CI signs. This is test infrastructure, not a production trust root. The images are still built from the source tree; the build can also take every program from a signed package whose version and SHA-256 a lock file names, and a trial with the packages in `core` passed the media’s boot tests. The first real lock files wait for the switch to the project’s own kernel build.
+
+## Crypto and TLS
+
+`slopcrypto` provides SHA-256/384/512, HMAC, PBKDF2-HMAC-SHA256, Ed25519, kernel randomness through `getrandom`, constant-time comparison, HKDF-SHA256, ChaCha20-Poly1305, AES-128-GCM, X25519, P-256 ECDH, ECDSA P-256/P-384 verification and RSA PKCS#1 v1.5/PSS verification. `sloptls` is an original `#![no_std]` Rust library with strict DER and X.509 parsing, RFC 5280 path validation, host-name checks, PEM trust-anchor files and a sans-I/O TLS 1.3 client supporting X25519/P-256, ChaCha20-Poly1305/AES-128-GCM, SNI and ALPN `http/1.1`. SPAM’s download library and HTTPS repositories use it.
+
+Official vectors, independent cross-checks, RFC 8448 trace replays, OpenSSL loopback tests, generated-input fuzzing and UBSan trap builds exercise the code. The crypto and TLS stack has not had an independent security review and is not production-ready. TLS lacks revocation, session resumption/0-RTT, name constraints and policy processing; trust anchors come from a caller-supplied PEM file, and authenticity of packages and repositories comes from Ed25519 signatures rather than the transport. See [sloptls reference](https://github.com/Slopinux/sloptls/blob/0b6145bd19bc20c3aa56e690ad5f69169702a072/docs/sloptls/README.md) and [slopcrypto validation](https://github.com/Slopinux/slopcrypto/blob/37e4a2ff28f1261f5fde81d1dd8836aad5451feb/docs/slopcrypto/STATUS.md).
+
+## Compiler
+
+[[slopcc]] compiles a C17 subset for the x86-64 System V ABI. With `-c` it invokes `slopas` to produce an ELF object. `sloparc` builds deterministic archives and `slopld` links static executables. The command `cc` runs them to turn C files into a program. These tools build sloplibc, the C components and themselves.
+
+GCC still builds the images and the first copy of the tools on the host. In the QEMU package test, SPAM starts with the self-built tools in `slopcc-bootstrap`, rebuilds `slopcc` from source and uses that package to build `slophello`. The compiler has its own repository, and the main one tests the components with a pinned `slopcc` release. It stays outside the base image. See the [[slopcc|compiler guide]] and [upstream compiler reference](https://github.com/Slopinux/slopcc/blob/a49e9fc1462a4bf698976c04c1be76c79838a015/docs/slopcc/README.md).
+
+## Graphics
+
+The kernel owns display drivers and the text console. Dedicated VGA images use the kernel’s `vgacon`; userspace never writes the legacy `0xB8000` text buffer. [[slopgfx]] opens fbdev (`/dev/fb0`), packs 32 bpp XRGB from the driver’s bitfields, maps the framebuffer with `mmap`, switches the active VT to `KD_GRAPHICS` while drawing and restores text on exit. It implements fills, rectangles, lines, bounded PNG, BMP and P6 PPM images and an original 5×7 ASCII bitmap font.
+
+The experimental `slopgfx desktop` is a supervised compositor with up to six private clients: Counter, Palette, Bars, Text Fields, the SlopFiles browser, the SlopPad notes editor and a native slopsh PTY terminal. An Apps menu and a taskbar launch and restore windows. Clients receive sealed shared drawing buffers and private sockets, not framebuffer or input device descriptors. The compositor provides focus, damage tracking, resize, maximise, bounded close, scoped `slopui` automation and optional event-driven DRM/KMS page flips with explicit fbdev fallback. A 10-second drag benchmark reports composition and input latency. Host-only labs prototype a Wayland `wl_shm`/`xdg-shell` subset, an XCB subset and a local companion; there is no guest Wayland/X11 service or remote transport. An optional graphical login asks `login-verify`, a separate root-only program, to check the password. Only `gfx-initramfs` and the Live ISO include graphics drivers and `slopgfx`; default images remain text and serial. See [[slopgfx]] and the [upstream graphics reference](https://github.com/Slopinux/slopgfx/blob/c56d8e868b0d9f5355cecaa74df0ec1de2ca2afb/docs/slopgfx/README.md).
+
+## Networking
+
+[[slopnet]] uses rtnetlink for IPv4/IPv6 links, addresses and routes, applies per-interface boot configuration, and provides DHCPv4, DNS lookup, `ping`, timed TCP `connect` and `check`. DHCP removes its route, address and lease nameservers on expiry, NAK or normal stop (SIGTERM/SIGINT) and restores configured nameservers. Name lookup and timed TCP connections live in sloplibc for reuse by SPAM’s HTTP/HTTPS client. The default development boot and dedicated test images use a virtio card on QEMU user networking, with drivers selected for the booting kernel. No inbound ports are forwarded. See [[slopnet]] and the [upstream reference](https://github.com/Slopinux/slopnet/blob/71c7957ca7b2bfad0e633ef62ebf8850dbaad313/docs/slopnet/README.md).
+
+## Services and logs
+
+Service definitions live beneath `/etc/slop/services`. The service manager uses enabled-unit symlinks, orders startup using unit dependencies, resolves per-unit users and groups, and supports readiness notification, reload, required-unit failure handling and restart policies. The `slopctl` client connects to PID 1 over a root-only Unix socket to manage services or request shutdown. See [[slopinit]].
+
+[[sloplog|sloplogd]] keeps a checksummed, rotated disk journal under `/var/log/slop/` with truncated-tail recovery and per-uid rate limiting. `sloplog` supports unit and ident filters, tail and follow. `/dev/log` ingestion uses kernel-provided credentials, and managed non-root unit records carry their resolved uid/gid. Trusted and untrusted records rotate in separate sets of files, so a flood from an ordinary user cannot push out login or system records. Kernel-log capture and structured priorities remain unimplemented. The Stage 6 two-boot suite proves journal persistence on ext4; an initramfs loses changes on reboot. The owner’s rule forbids heap allocation in PID 1, but slopinit still allocates in journal forwarding, default environment setup and unit loading; removing that is open work.
+
+Sources: [upstream architecture](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ARCHITECTURE.md), [technical decisions](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/DECISIONS.md), `scripts/stage10.py`, `scripts/make-stage6-root-image.sh`, `scripts/make-slopinit-initramfs.sh`, and the component references linked above.

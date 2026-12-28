@@ -8,9 +8,10 @@ The following procedure creates a persistent system on one empty virtio disk in 
 
 ## Requirements
 
-- An x86-64 host with QEMU, OVMF, and the [[building#requirements|image-building tools]]. Use a private console. Secure Boot must be disabled.
+- An x86-64 host with QEMU, OVMF, and the [[building#requirements|image-building tools]]. Use a private console. Secure Boot must be disabled; the loader, its configuration and initramfs are unsigned.
 - A kernel with built-in EFI stub support, DOS/MBR partitions, virtio PCI and block, ext4, serial console, automatic devtmpfs mounting, and gzip initramfs. Drivers needed to mount `/` must be available before that filesystem can be read.
 - An empty disk of **exactly 321 MiB** with 512-byte logical sectors. The EFI partition gets 64 MiB starting at offset 1 MiB; ext4 gets the remaining 256 MiB.
+- For the ISO, the [[building#slopboot|SlopBoot submodule]] and the extra UEFI image tools listed in [[building#media|the media targets]]. The kernel must include its boot and disk drivers; the Live ISO also needs the matching modules.
 
 ## Preparing the images
 
@@ -86,4 +87,4 @@ Define the function from [[#starting-the-installer]] and run `boot` alone. Do no
 | Installer reappears after installation | Run `boot` without ISO parameters |
 | Kernel waits for `/dev/vda2` | Check disk layout, virtio drivers, MBR support, and ext4 support in the kernel |
 
-Sources: [installer and configurator](https://github.com/Slopinux/slopinux/tree/1a2d7274/stage10), [image creation](https://github.com/Slopinux/slopinux/blob/1a2d7274/scripts/stage10.py), `scripts/tests/stage10-test.py`. See also [[slopuser|accounts]] and [[testing|installer tests]].
+Sources: [installer](https://github.com/Slopinux/slopinstall/tree/a0b005778c94b4aafb79f232401d300bbd3c1509), [first-boot configurator](https://github.com/Slopinux/slopsetup/tree/7367feaa66916b541d6786dba280e8acf6ed8214), [image creation](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/scripts/stage10.py), [media targets](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/Makefile). See also [[slopuser|accounts]] and [[testing|installer tests]].

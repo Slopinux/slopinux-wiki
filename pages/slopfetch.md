@@ -33,4 +33,4 @@ The `Packages` field counts objects with names matching SHA-256 sums in `/var/li
 
 To determine what is installed in a particular [[spam#scope-and-profile|profile]], use `spam list` and `spam list --system`. For a bug report, `slopfetch --no-logo --no-color` is usually enough; remove user- and machine-identifying data before sharing it.
 
-Sources: [slopfetch fields and limits](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/slopfetch/README.md), `slopfetch/`.
+Sources: [slopfetch repository](https://github.com/Slopinux/slopfetch/tree/655633b631b61b5f01b66ba6d5ba2f0ca364ea3b), [slopfetch fields and limits](https://github.com/Slopinux/slopfetch/blob/655633b631b61b5f01b66ba6d5ba2f0ca364ea3b/docs/slopfetch/README.md). Version 0.1.3 is published in the `core` and `dev` channels.

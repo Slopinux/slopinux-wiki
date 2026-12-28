@@ -28,7 +28,7 @@ class SiteTest(unittest.TestCase):
     def build(self):
         Path("build").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir="build") as output:
-            subprocess.run([sys.executable, generator, "-o", output],
+            subprocess.run([sys.executable, generator, "--search", "full", "-o", output],
                            check=True, timeout=10, stdout=subprocess.DEVNULL)
             return {p.name: p.read_bytes() for p in Path(output).iterdir()}
 
@@ -36,6 +36,7 @@ class SiteTest(unittest.TestCase):
         files = self.build()
         self.assertEqual(files, self.build())
         self.assertIn("landscape.svg", files)
+        self.assertIn(b'id="wiki:search"', files["all.html"])
         docs = {name: Document(data) for name, data in files.items() if name.endswith(".html")}
         expected = {p.stem + ".html" for p in Path("pages").glob("*.md")}
         self.assertEqual(set(docs), expected | {"all.html"})

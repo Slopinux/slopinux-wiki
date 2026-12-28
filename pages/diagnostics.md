@@ -1,4 +1,5 @@
 # Diagnostics
+[[Alias:Troubleshooting]]
 
 Start by determining where the first error appeared: during building, before the kernel starts, during boot, or in a user session. The last `make: *** … Error 1` line usually only reports that a target was interrupted.
 
@@ -17,7 +18,7 @@ Start by determining where the first error appeared: during building, before the
 
 ## Building
 
-On the host, run `make check-env` in the **system** source directory. In the wiki directory, `make` builds the documentation. If the check reports missing static files, verify that the compiler can print their full paths:
+On the host, run `make check-env` in the **system** source directory. In the `slopinux-wiki` repository, `make check` and `make` test and build the wiki. If the check reports missing static files, verify that the compiler can print their full paths:
 
 ```sh
 gcc -static -print-file-name=crt1.o
@@ -76,3 +77,7 @@ Start with `slopnet check`, then `slopnet route`, `slopnet lookup NAME`, and `sl
 ## Reporting bugs
 
 On the host, save the output of `git rev-parse HEAD`, the exact `make` target, the `KERNEL` path, KVM or TCG mode, the guest `uname -r`, the first error, and the shortest sequence of steps from a fresh boot. Include the relevant [[testing#reports|report fragment]]. Before publishing, remove private paths, passwords, tokens, and user data. Do not include `/etc/shadow`, private keys, or a full disk image.
+
+See [[contributing]] for where to open an issue in the component’s own repository or the main repository.
+
+Sources: [upstream README](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/README.md), [status and known issues](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/STATUS.md), [test matrix](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/TESTING.md).

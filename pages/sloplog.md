@@ -1,6 +1,7 @@
 # System journal
+[[Alias:Journal]]
 
-`sloplogd` receives messages from PID 1, the login program, and applications. `sloplog` reads them through the `/run/slop/logq.sock` socket. Run queries as root inside Slopinux.
+`sloplogd` receives messages from PID 1, the login program, and applications. `sloplog` reads them through the `/run/slop/logq.sock` socket. Run queries as root inside Slopinux. At the December 28, 2026 snapshot, `sloplogd` and `sloplog` are developed in [their own repositories](https://github.com/Slopinux/sloplogd) and version 0.1.1 is published.
 
 ## Reading the journal
 
@@ -57,4 +58,4 @@ With four files, two go to each part of the journal. For untrusted entries the a
 
 Keep a copy of a working configuration. After changing it as root, run `slopctl restart logger`, check `slopctl status logger`, and read the new entries. `slopctl reload logger` concerns the service definition, not the contents of `sloplog.conf`.
 
-Sources: [default settings](https://github.com/Slopinux/slopinux/blob/1a2d7274/config/slop/sloplog.conf), [journal code](https://github.com/Slopinux/slopinux/tree/1a2d7274/sloplog), `docs/ARCHITECTURE.md` §6.
+Sources: [default settings](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/config/slop/sloplog.conf), [sloplogd repository](https://github.com/Slopinux/sloplogd/tree/afaa462b8e4a564599f7d00c9962502a7fb8b5ce), [sloplog repository](https://github.com/Slopinux/sloplog/tree/68f4a17427e7902d899f33ec494e5ce0f10f2367), [architecture](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ARCHITECTURE.md).

@@ -1,6 +1,9 @@
 # slopinit
+[[Alias:Services]]
 
 slopinit is the PID 1 process. It mounts filesystems needed for boot, reads service definitions, starts services in dependency order, and supervises their processes. Use `slopctl` for control.
+
+At the December 28, 2026 snapshot, `slopinit` and `slopctl` are developed in [their own repositories](https://github.com/Slopinux/slopinit) and version 0.1.1 is published. The owner’s rule forbids heap allocation in PID 1, but slopinit still allocates while forwarding journal entries, setting up the default environment and loading units; removing that is open work. See [[architecture#services-and-logs|services and logs]].
 
 [[#service-state]] · [[#custom-service]] · [[#definition-format]] · [[#dependencies]] · [[#reloading]]
 
@@ -97,4 +100,4 @@ A full `slopctl reload` discovers new units, starts newly enabled ones, stops re
 
 > Before changing `shell` or `getty`, make sure you have a second console. Restarting the unit you are working in may terminate your session. In RAM images, all definition changes disappear when the machine is powered off.
 
-Sources: [service architecture, §6](https://github.com/Slopinux/slopinux/blob/1a2d7274/docs/ARCHITECTURE.md), [unit parser](https://github.com/Slopinux/slopinux/blob/1a2d7274/slopinit/service.c), `slopinit/control.c`, `config/slop/services-run/`.
+Sources: [slopinit repository](https://github.com/Slopinux/slopinit/tree/5243c17d84373467a82b4805b14a711810fcefd5), [slopctl repository](https://github.com/Slopinux/slopctl/tree/275db1df2667ad8265c51499df0263b37131c925), [service architecture](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ARCHITECTURE.md), [development services](https://github.com/Slopinux/slopinux/tree/22baa53b98cebef6de4372f36e2e04b10abc8808/config/slop/services-run/).

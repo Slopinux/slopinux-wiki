@@ -64,6 +64,7 @@ li::marker { color: var(--green) }
 .table { overflow-x: auto }
 table { border-collapse: collapse; width: 100%; text-align: left; font-size: .95rem }
 th, td { padding: .61rem .9rem; border-bottom: 1px solid var(--rule); vertical-align: top; overflow-wrap: normal }
+td { overflow-wrap: anywhere }
 th { background: #f5f8f6; color: #46534e; font-weight: 600; font-size: .87rem }
 td:first-child { width: 24%; font: 600 .92rem/1.65 var(--mono) }
 td a { text-decoration: none }
@@ -71,7 +72,7 @@ td a:hover { text-decoration: underline }
 aside, footer { color: var(--muted); font-size: .86rem; border-top: 1px solid var(--rule); padding: 18px 0 }
 aside { margin-top: 42px }
 aside b { margin-right: 12px }
-footer { margin-top: 32px; display: flex; justify-content: space-between }
+footer { margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1.5rem }
 aside + footer { margin-top: 0 }
 @media (max-width: 1000px) {
   .wrap { padding: 0 24px }

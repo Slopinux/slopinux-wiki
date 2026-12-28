@@ -61,7 +61,7 @@ printf 'cat\ndog\ncat\n' | sort | uniq -c
 
 ## Processes and disk space
 
-`ps -e` reads `/proc` and shows the process name from the `comm` field. To inspect jobs in the current shell, [[slopsh#jobs|jobs]] is useful. `kill -0 PID` checks existence and permission without sending a terminating signal. Manage services through [[slopinit|slopctl]] to account for restart policies.
+`ps -e` reads `/proc` and shows the process name from the `comm` field. To inspect jobs in the current shell, [[slopsh#jobs-and-pipelines|jobs]] is useful. `kill -0 PID` checks existence and permission without sending a terminating signal. Manage services through [[slopinit|slopctl]] to account for restart policies.
 
 `df -h / /tmp` shows filesystem usage for the given paths. The name column displays the path passed to the command. To determine actual mount points, use `cat /proc/mounts`. `mount` expects a source and target; it does not list mounts or read `fstab`.
 
@@ -76,4 +76,4 @@ printf 'YWJj\n' | base64 -d
 
 The first ELF bytes are `7f 45 4c 46`. `base64` encodes the three bytes `abc` as `YWJj`. Decoding does not add a trailing newline. To search a file for readable text fragments, use `strings -n 8 FILE`.
 
-Sources: [table of supported commands and options](https://github.com/Slopinux/slopinux/blob/1a2d7274/slopbox/main.c), `slopbox/grep.c`, `docs/slopbox/STATUS.md`, `docs/slopbox/TESTING.md`.
+Sources: [slopbox repository](https://github.com/Slopinux/slopbox/tree/32fbaf32e53818338a2f92ca8aa778dec4f33aeb), [documented command subsets](https://github.com/Slopinux/slopbox/blob/32fbaf32e53818338a2f92ca8aa778dec4f33aeb/docs/slopbox/DECISIONS.md#d-022--stage-4-5-commands-use-narrow-documented-subsets), [slopbox status](https://github.com/Slopinux/slopbox/tree/32fbaf32e53818338a2f92ca8aa778dec4f33aeb/docs/slopbox), and the main [SLOPBOX files](https://github.com/Slopinux/slopinux/tree/22baa53b98cebef6de4372f36e2e04b10abc8808/slopbox). See [[testing]] for the suites.

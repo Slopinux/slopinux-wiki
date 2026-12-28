@@ -1,10 +1,11 @@
 SLOPWIKI ?= ../slopwiki/slopwiki.py
+SEARCH ?= --search full
 
 .PHONY: all check
 
 all:
-	python3 "$(SLOPWIKI)" --theme theme
+	python3 "$(SLOPWIKI)" --theme theme $(SEARCH)
 
 check:
-	python3 "$(SLOPWIKI)" --theme theme --check
+	python3 "$(SLOPWIKI)" --theme theme $(SEARCH) --check
 	python3 -B tests/check_site.py "$(SLOPWIKI)"

@@ -1,8 +1,8 @@
 # Slopinux Live
 
-Live is a system booted from an ISO image into RAM. It provides a root text console, a desktop with a terminal, [[slopfetch]], [[slopuser]], and [[spam]]. When you power it off, changes stored in RAM are lost.
+Live is a system booted from an ISO image into RAM. It provides a root text console, a desktop with a terminal, [[slopfetch]], [[slopuser]], and [[spam]]. When you power it off, changes stored in RAM are lost. It is one of the three Stage 10 media built by `make live-iso`; `make run-tests-media` boots the disk, installer and Live media through OVMF firmware and checks installation and persistence.
 
-> Anyone with console access can obtain root without a password. Use a private virtual machine without a disk for experiments. Live does not mount disks automatically, but root can write to visible devices.
+> Anyone with console access can obtain root without a password. Use a private virtual machine without a disk for experiments. Live does not mount disks automatically, but root can write to visible devices. The audio, network and hardware support limits are the same as the development images; see [[building#media|the media targets]].
 
 ## Building and starting
 
@@ -43,4 +43,4 @@ UEFI x86-64 with Secure Boot disabled is supported. The image contains an EFI pa
 
 Live does not include the installer. To install in QEMU, use the separate `slopinux.iso` image described in the [[installation|installation guide]].
 
-Sources: [Live session scripts](https://github.com/Slopinux/slopinux/tree/1a2d7274/config/slop/live), `scripts/stage10.py`, `scripts/tests/live-iso-test.py`, `README.md` (Slopinux Live).
+Sources: [Live session scripts](https://github.com/Slopinux/slopinux/tree/22baa53b98cebef6de4372f36e2e04b10abc8808/config/slop/live), [stage10.py](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/scripts/stage10.py), [live-iso-test.py](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/scripts/tests/live-iso-test.py), [upstream README](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/README.md).
