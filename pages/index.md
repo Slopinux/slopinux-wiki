@@ -31,6 +31,7 @@ When you see `slopsh$`, you are already in the **guest**. Check `whoami`, `slopc
 
 | I want to… | Where to start |
 |---|---|
+| Try a ready ISO | the [download page](https://slopinux.github.io/download/), then [[live]] or [[installation]] |
 | Build and boot the system | [[building]] and [[running]] |
 | Run a desktop in QEMU or Live | [[slopgfx]] and [[live]] |
 | Keep accounts and files across restarts | [[installation]] |

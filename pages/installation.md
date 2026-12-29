@@ -1,47 +1,59 @@
 # Installing in a virtual machine
 
-The following procedure creates a persistent system on one empty virtio disk in QEMU. You can also boot a [[#prebuilt-disk-image|copy of the prebuilt disk image]] without going through the installer.
+The following procedure creates a persistent system on one empty virtio disk in QEMU. The installer writes the disk layout and then installs the base programs as [[spam|SPAM]] packages, without a network. You can also boot a [[#prebuilt-disk-image|copy of the prebuilt disk image]] without going through the installer.
 
-[[#requirements]] · [[#preparing-the-images]] · [[#starting-the-installer]] · [[#first-boot]] · [[#installation-errors]]
+[[#requirements]] · [[#getting-the-iso]] · [[#starting-the-installer]] · [[#first-boot]] · [[#updates]] · [[#installation-errors]]
 
 > The installer writes to the entire disk `/dev/vda`. Attach only a new image file. Never pass a host physical device to QEMU. Someone at the console during first boot sets both passwords.
 
 ## Requirements
 
-- An x86-64 host with QEMU, OVMF, and the [[building#requirements|image-building tools]]. Use a private console. Secure Boot must be disabled; the loader, its configuration and initramfs are unsigned.
-- A kernel with built-in EFI stub support, DOS/MBR partitions, virtio PCI and block, ext4, serial console, automatic devtmpfs mounting, and gzip initramfs. Drivers needed to mount `/` must be available before that filesystem can be read.
-- An empty disk of **exactly 321 MiB** with 512-byte logical sectors. The EFI partition gets 64 MiB starting at offset 1 MiB; ext4 gets the remaining 256 MiB.
-- For the ISO, the [[building#slopboot|SlopBoot submodule]] and the extra UEFI image tools listed in [[building#media|the media targets]]. The kernel must include its boot and disk drivers; the Live ISO also needs the matching modules.
+- An x86-64 host with QEMU and OVMF. Use a private console. Secure Boot must be disabled; the loader, its configuration and initramfs are unsigned.
+- An empty virtio disk of **at least 512 MiB** and less than 2 TiB, with 512-byte logical sectors. The EFI partition gets 64 MiB starting at offset 1 MiB; ext4 gets the rest of the disk.
+- The installer ISO, downloaded or built.
 
-## Preparing the images
+## Getting the ISO
 
-On the **host**, in the Slopinux source directory, prepare the [[building#slopboot|SlopBoot submodule]]. Run the following steps in the same host shell. After an error, stop and fix the cause.
+**Download it.** The [download page](https://slopinux.github.io/download/) has `slopinux.iso`, its SHA-256 and the date until which it installs. Its packages come from the official channel `core`, so the installed system can be updated from there. The list of packages on the ISO is signed for about a month. After that the installer refuses to work, and you need a newer ISO. Then create a directory for the machine and put the ISO there:
+
+```sh
+mkdir slopinux-vm && cd slopinux-vm
+curl -O https://slopinux.github.io/download/slopinux.iso
+curl -O https://slopinux.github.io/download/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+iso=$PWD/slopinux.iso
+vm=$PWD
+truncate -s 2G "$vm/disk.img"
+```
+
+**Or build it.** `make iso` builds an ISO for development. It has the same programs, but as packages signed with keys that are thrown away: a system from it never gets updates from the official channel. This needs the [[building#slopboot|SlopBoot submodule]] and the UEFI image tools listed in [[building#media|the media targets]]. Another kernel (`KERNEL=`) must have EFI stub, DOS/MBR partitions, virtio PCI and block, ext4, serial console, automatic devtmpfs mounting and gzip initramfs built in. In the Slopinux source directory run:
 
 ```sh
 make iso
+iso=$PWD/build/slopinux.iso
 vm=$(mktemp -d build/vm.XXXXXXXX) || exit 1
 printf 'Machine directory: %s\n' "$vm"
-truncate -s 321M "$vm/disk.img"
+truncate -s 2G "$vm/disk.img"
 ```
 
-Save the printed path. `make iso` creates `build/slopinux.img` and `build/slopinux.iso`. The separately created `$vm/disk.img` becomes the machine disk. **Do not resize an image in use.** For another installation, create a new directory.
+Save the path of the machine directory. `$vm/disk.img` becomes the machine disk. **Do not resize an image in use.** For another installation, create a new directory. Run the following steps in the same host shell.
 
 ## Starting the installer
 
-Define a shell function on the host. If the firmware path on your host differs, adjust `-bios`. The example deliberately provides no network device.
+Define a shell function on the host. If the firmware path on your host differs, adjust `-bios`. With KVM, add `-enable-kvm`. The installation needs no network; the network card is for the installed system.
 
 ```sh
 boot() {
     qemu-system-x86_64 -m 1536 -bios /usr/share/edk2/x64/OVMF.4m.fd \
-        -display none -serial stdio -monitor none -nic none \
+        -display none -serial stdio -monitor none -nic user,model=virtio-net-pci \
         -drive "file=$vm/disk.img,format=raw,if=virtio" "$@"
 }
-boot -cdrom build/slopinux.iso -boot order=d,strict=on
+boot -cdrom "$iso" -boot order=d,strict=on
 ```
 
-1. After booting from the ISO, wait for `Type INSTALL vda to confirm:`. The installer first reads the whole disk and checks that it contains only zeros.
+1. After booting from the ISO, wait for `Type INSTALL vda to confirm:`. The installer first checks its packages and then reads the whole disk, which must contain only zeros.
 2. Check the disk path passed to QEMU one more time. On the installer console, type exactly `INSTALL vda` and press Enter. Any other answer cancels the operation.
-3. Wait for `Installation verified. Remove ISO and boot the disk.` The installer syncs writes, re-reads the disk, and compares it with the image. The machine powers off.
+3. Wait for `Slopinux is installed and verified. Remove the medium and boot the disk.` The installer compares the disk layout with what it wrote, installs the packages, and checks them again from the disk. The machine powers off.
 4. In the host terminal, type just `boot`. Without `-cdrom`, QEMU boots from the disk.
 
 ## First boot
@@ -65,9 +77,21 @@ Log in as root and shut down with `slopctl poweroff`. On the host, run `boot` ag
 
 After closing the host terminal, set `vm` to the previously saved directory and redefine the `boot` function. Before `make clean`, copy the powered-off machine's disk image somewhere safe outside `build/`.
 
+## Updates
+
+A system from the downloaded ISO can follow the official channel `core`. Log in as root. `slopnet dhcp eth0 &` starts the network. The system has no CA certificates yet, so `spam repo add` needs a CA file from you:
+
+```sh
+spam repo add core https://spam.piwo.ovh/core --ca FILE \
+    --root-sha256 648d15558cb0952f1e836af87016b7a8ec06dd34172dea227b67190c5866804f
+spam upgrade
+```
+
+`spam rollback` returns to the packages before the upgrade. The kernel and SlopBoot are not in a package, so an upgrade does not change them. See [[repositories]].
+
 ## Prebuilt disk image
 
-If you want to go directly to account setup, run the following on the host **instead of** preparing an empty disk and booting from the ISO:
+`make image` builds an installed disk that has the programs without packages. If you want to go directly to account setup, run the following on the host **instead of** preparing an empty disk and booting from the ISO:
 
 ```sh
 make image
@@ -81,10 +105,12 @@ Define the function from [[#starting-the-installer]] and run `boot` alone. Do no
 
 | Symptom | What to check |
 |---|---|
-| `Need a 321 MiB virtio disk with 512-byte sectors.` | `if=virtio`, size `336592896` bytes, 512-byte sectors |
-| `Disk not blank or unreadable; refusing install.` | Create a separate empty image. The old one may contain data or a partial write |
-| `Installation aborted.` | Read earlier messages. Check that `/dev/vda` is available and the confirmation was exact |
+| `The packages on this medium cannot be used. Is the date right?` | The ISO is older than about a month: download the current one. Or the clock of the machine is wrong |
+| `vda is not a whole disk of this computer` | `if=virtio` in the QEMU command |
+| `vda is not empty: byte … is not zero` | Create a separate empty image. The old one may contain data or a partial write |
+| `Not confirmed.` | The answer must be exactly `INSTALL vda` |
+| `Installation aborted.` | The same line says whether the disk was changed. Read the messages before it |
 | Installer reappears after installation | Run `boot` without ISO parameters |
 | Kernel waits for `/dev/vda2` | Check disk layout, virtio drivers, MBR support, and ext4 support in the kernel |
 
-Sources: [installer](https://github.com/Slopinux/slopinstall/tree/a0b005778c94b4aafb79f232401d300bbd3c1509), [first-boot configurator](https://github.com/Slopinux/slopsetup/tree/7367feaa66916b541d6786dba280e8acf6ed8214), [image creation](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/scripts/stage10.py), [media targets](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/Makefile). See also [[slopuser|accounts]] and [[testing|installer tests]].
+Sources: [installer](https://github.com/Slopinux/slopinstall/tree/a03421085d1d3dd70e8ac5311e3ada05a11c149b), [first-boot configurator](https://github.com/Slopinux/slopsetup/tree/7367feaa66916b541d6786dba280e8acf6ed8214), [image creation](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/scripts/stage10.py), [media targets](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/Makefile). See also [[slopuser|accounts]] and [[testing|installer tests]].

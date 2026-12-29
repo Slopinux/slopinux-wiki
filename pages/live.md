@@ -1,12 +1,20 @@
 # Slopinux Live
 
-Live is a system booted from an ISO image into RAM. It provides a root text console, a desktop with a terminal, [[slopfetch]], [[slopuser]], and [[spam]]. When you power it off, changes stored in RAM are lost. It is one of the three Stage 10 media built by `make live-iso`; `make run-tests-media` boots the disk, installer and Live media through OVMF firmware and checks installation and persistence.
+Live is a system booted from an ISO image into RAM. It provides a root text console, a desktop with a terminal, [[slopfetch]], [[slopuser]], and [[spam]]. When you power it off, changes stored in RAM are lost. Its ISO can be [downloaded](https://slopinux.github.io/download/) or built with `make live-iso`. `make run-tests-media` boots the disk, installer and Live media through OVMF firmware and checks installation and persistence.
 
 > Anyone with console access can obtain root without a password. Use a private virtual machine without a disk for experiments. Live does not mount disks automatically, but root can write to visible devices. The audio, network and hardware support limits are the same as the development images; see [[building#media|the media targets]].
 
-## Building and starting
+## Starting
 
-On the host, prepare [[building#slopboot|SlopBoot]], UEFI image tools, and [[building#kernel-and-modules|the selected kernel modules]]. The command below assumes OVMF is at the path used in the project. If your host stores the firmware elsewhere, change the `-bios` argument.
+With the ISO and `SHA256SUMS` from the [download page](https://slopinux.github.io/download/):
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd \
+    -nic none -cdrom slopinux-live.iso
+```
+
+To build it yourself, prepare [[building#slopboot|SlopBoot]], UEFI image tools, and [[building#kernel-and-modules|the selected kernel modules]]. Both commands assume OVMF is at the path used in the project. If your host stores the firmware elsewhere, change the `-bios` argument.
 
 ```sh
 make live-iso
