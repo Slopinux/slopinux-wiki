@@ -28,6 +28,8 @@ builds produce identical files. You can also invoke the generator directly:
 - `theme/` — template, styles, icons, logo, and illustration.
 - `build/site/` — generated wiki, ready to copy to a server or read offline.
 - `tests/check_site.py` — deterministic offline build and link test.
+- `tests/examples.py` — pastes the commands for the ISOs, with stand-ins for `curl`,
+  `make` and QEMU, and checks that they stop at the first step that fails.
 
 The generated site is published by the `Slopinux/slopinux.github.io` repository
 at <https://slopinux.github.io/wiki/>. All generated links are relative, so the

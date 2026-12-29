@@ -110,10 +110,10 @@ Stage 10 builds three kinds of UEFI media. SlopBoot, the project’s original bo
 Besides the normal build tools, this needs Clang, `lld-link`, dosfstools, mtools, `xorriso` and the OVMF firmware. The kernel must have its boot and disk drivers built in, and the Live ISO also needs the matching modules. `make run-tests-media` boots all three media and checks installation and persistence.
 
 ```console
-git submodule update --init -- slopboot
-make live-iso
-qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd \
-    -nic none -cdrom build/slopinux-live.iso
+git submodule update --init -- slopboot &&
+    make live-iso &&
+    qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd \
+        -nic none -cdrom build/slopinux-live.iso
 ```
 
 Pass `KERNEL=` and the path of your firmware where they differ. Never give the installer a host disk; run it in a virtual machine with a new, empty disk image. See [[live]] and [[installation]] for the walkthroughs.

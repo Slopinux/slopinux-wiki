@@ -14,29 +14,29 @@ The following procedure creates a persistent system on one empty virtio disk in 
 
 ## Getting the ISO
 
-**Download it.** The [download page](https://slopinux.github.io/download/) has `slopinux.iso`, its SHA-256 and the date until which it installs. Its packages come from the official channel `core`, so the installed system can be updated from there. The list of packages on the ISO is signed for about a month. After that the installer refuses to work, and you need a newer ISO. Then create a directory for the machine and put the ISO there:
+**Download it.** The [download page](https://slopinux.github.io/download/) has `slopinux.iso`, its SHA-256 and the date until which it installs. Its packages come from the official channel `core`, so the installed system can be updated from there. The list of packages on the ISO is signed for about a month. After that the installer refuses to work, and you need a newer ISO. The commands make a new directory for the machine, and stop at the first step that fails:
 
 ```sh
-mkdir slopinux-vm && cd slopinux-vm
-curl -O https://slopinux.github.io/download/slopinux.iso
-curl -O https://slopinux.github.io/download/SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS
-iso=$PWD/slopinux.iso
-vm=$PWD
-truncate -s 2G "$vm/disk.img"
+dir=$(mktemp -d "$PWD/slopinux-vm.XXXXXXXX") && cd "$dir" &&
+    curl -fO https://slopinux.github.io/download/slopinux.iso &&
+    curl -fO https://slopinux.github.io/download/SHA256SUMS &&
+    grep ' slopinux.iso$' SHA256SUMS | sha256sum --check &&
+    truncate -s 2G "$dir/disk.img" &&
+    vm=$dir iso=$dir/slopinux.iso &&
+    printf 'Machine directory: %s\n' "$vm"
 ```
 
 **Or build it.** `make iso` builds an ISO for development. It has the same programs, but as packages signed with keys that are thrown away: a system from it never gets updates from the official channel. This needs the [[building#slopboot|SlopBoot submodule]] and the UEFI image tools listed in [[building#media|the media targets]]. Another kernel (`KERNEL=`) must have EFI stub, DOS/MBR partitions, virtio PCI and block, ext4, serial console, automatic devtmpfs mounting and gzip initramfs built in. In the Slopinux source directory run:
 
 ```sh
-make iso
-iso=$PWD/build/slopinux.iso
-vm=$(mktemp -d build/vm.XXXXXXXX) || exit 1
-printf 'Machine directory: %s\n' "$vm"
-truncate -s 2G "$vm/disk.img"
+make iso &&
+    dir=$(mktemp -d "$PWD/build/vm.XXXXXXXX") &&
+    truncate -s 2G "$dir/disk.img" &&
+    vm=$dir iso=$PWD/build/slopinux.iso &&
+    printf 'Machine directory: %s\n' "$vm"
 ```
 
-Save the path of the machine directory. `$vm/disk.img` becomes the machine disk. **Do not resize an image in use.** For another installation, create a new directory. Run the following steps in the same host shell.
+Go on only if the last line names the machine directory, and save that path. `$vm/disk.img` becomes the machine disk. **Do not resize an image in use.** For another installation, create a new directory. Run the following steps in the same host shell.
 
 ## Starting the installer
 
@@ -46,14 +46,14 @@ Define a shell function on the host. If the firmware path on your host differs, 
 boot() {
     qemu-system-x86_64 -m 1536 -bios /usr/share/edk2/x64/OVMF.4m.fd \
         -display none -serial stdio -monitor none -nic user,model=virtio-net-pci \
-        -drive "file=$vm/disk.img,format=raw,if=virtio" "$@"
+        -drive "file=${vm:?}/disk.img,format=raw,if=virtio" "$@"
 }
-boot -cdrom "$iso" -boot order=d,strict=on
+boot -cdrom "${iso:?}" -boot order=d,strict=on
 ```
 
-1. After booting from the ISO, wait for `Type INSTALL vda to confirm:`. The installer first checks its packages and then reads the whole disk, which must contain only zeros.
+1. After booting from the ISO, wait for `Type INSTALL vda to confirm:`. The installer first checks that the signed list of its packages is still valid. Then it reads the whole disk, which must contain only zeros.
 2. Check the disk path passed to QEMU one more time. On the installer console, type exactly `INSTALL vda` and press Enter. Any other answer cancels the operation.
-3. Wait for `Slopinux is installed and verified. Remove the medium and boot the disk.` The installer compares the disk layout with what it wrote, installs the packages, and checks them again from the disk. The machine powers off.
+3. Wait for `Slopinux is installed and verified. Remove the medium and boot the disk.` Only after the confirmation does the installer write the disk layout and compare it, install the packages, and check them again from the disk. The machine powers off.
 4. In the host terminal, type just `boot`. Without `-cdrom`, QEMU boots from the disk.
 
 ## First boot
@@ -94,9 +94,10 @@ spam upgrade
 `make image` builds an installed disk that has the programs without packages. If you want to go directly to account setup, run the following on the host **instead of** preparing an empty disk and booting from the ISO:
 
 ```sh
-make image
-vm=$(mktemp -d build/vm.XXXXXXXX) || exit 1
-cp build/slopinux.img "$vm/disk.img"
+make image &&
+    dir=$(mktemp -d "$PWD/build/vm.XXXXXXXX") &&
+    cp build/slopinux.img "$dir/disk.img" &&
+    vm=$dir
 ```
 
 Define the function from [[#starting-the-installer]] and run `boot` alone. Do not work directly on `build/slopinux.img`: a later image build may replace it.
