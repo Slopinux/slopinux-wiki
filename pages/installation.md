@@ -51,14 +51,14 @@ boot() {
 boot -cdrom "${iso:?}" -boot order=d,strict=on
 ```
 
-1. After booting from the ISO, wait for `Type INSTALL vda to confirm:`. The installer first checks that the signed list of its packages is still valid. Then it reads the whole disk, which must contain only zeros.
+1. After booting from the ISO, press Enter at `Press Enter to install Slopinux from this console:`. The question is on the screen and on the serial console, and the installer goes on where you answer. Then wait for `Type INSTALL vda to confirm:`. The installer first checks that the signed list of its packages is still valid. Then it reads the whole disk, which must contain only zeros.
 2. Check the disk path passed to QEMU one more time. On the installer console, type exactly `INSTALL vda` and press Enter. Any other answer cancels the operation.
 3. Wait for `Slopinux is installed and verified. Remove the medium and boot the disk.` Only after the confirmation does the installer write the disk layout and compare it, install the packages, and check them again from the disk. The machine powers off.
 4. In the host terminal, type just `boot`. Without `-cdrom`, QEMU boots from the disk.
 
 ## First boot
 
-At `Slopinux setup - new username:`, enter a user name, for example `alice`. Allowed length is 1 to 32 characters. The first character is `a`–`z`; subsequent characters may also be digits or `_`.
+Press Enter at `Press Enter to set up Slopinux on this console:`, which is again on the screen and on the serial console. At `Slopinux setup - new username:`, enter a user name, for example `alice`. Allowed length is 1 to 32 characters. The first character is `a`–`z`; subsequent characters may also be digits or `_`.
 
 Set and confirm the user password first, then the `root` password. Use separate passwords dedicated to this machine only. The configurator replaces `/init` with `slopinit` and hands control over to it. On `Setup failed. Powering off; retry on next boot.`, power the same machine on again. If an account with UID 1000 already exists, the user-name selection step is skipped.
 
@@ -79,15 +79,14 @@ After closing the host terminal, set `vm` to the previously saved directory and 
 
 ## Updates
 
-A system from the downloaded ISO can follow the official channel `core`. Log in as root. `slopnet dhcp eth0 &` starts the network. The system has no CA certificates yet, so `spam repo add` needs a CA file from you:
+The installed system gets its address with DHCP at boot. At the first connection a system from the downloaded ISO adds the official channel `core` by itself, once. After that, as root:
 
 ```sh
-spam repo add core https://spam.piwo.ovh/core --ca FILE \
-    --root-sha256 648d15558cb0952f1e836af87016b7a8ec06dd34172dea227b67190c5866804f
+spam repo list
 spam upgrade
 ```
 
-`spam rollback` returns to the packages before the upgrade. The kernel and SlopBoot are not in a package, so an upgrade does not change them. See [[repositories]].
+If `core` is missing, `/run/add-core` has the reason. A fixed address goes into `/etc/slop/slopnet/eth0.conf`, see [[slopnet]]. `spam rollback` returns to the packages before the upgrade. The kernel and SlopBoot are not in a package, so an upgrade does not change them. See [[repositories]].
 
 ## Prebuilt disk image
 
@@ -106,7 +105,6 @@ Define the function from [[#starting-the-installer]] and run `boot` alone. Do no
 
 | Symptom | What to check |
 |---|---|
-| Only a blinking cursor in the window after the boot menu | The installer and the installed system use the serial console, not the screen. Start QEMU with `-display none -serial stdio` as above, or choose View → serial0 in its window |
 | `SlopBoot: failed at Linux EFI stub` | The machine has too little memory. Give it `-m 1536` |
 | `The packages on this medium cannot be used. Is the date right?` | The ISO is older than about a month: download the current one. Or the clock of the machine is wrong |
 | `vda is not a whole disk of this computer` | `if=virtio` in the QEMU command |
