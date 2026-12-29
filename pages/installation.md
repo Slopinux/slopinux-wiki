@@ -106,6 +106,8 @@ Define the function from [[#starting-the-installer]] and run `boot` alone. Do no
 
 | Symptom | What to check |
 |---|---|
+| Only a blinking cursor in the window after the boot menu | The installer and the installed system use the serial console, not the screen. Start QEMU with `-display none -serial stdio` as above, or choose View → serial0 in its window |
+| `SlopBoot: failed at Linux EFI stub` | The machine has too little memory. Give it `-m 1536` |
 | `The packages on this medium cannot be used. Is the date right?` | The ISO is older than about a month: download the current one. Or the clock of the machine is wrong |
 | `vda is not a whole disk of this computer` | `if=virtio` in the QEMU command |
 | `vda is not empty: byte … is not zero` | Create a separate empty image. The old one may contain data or a partial write |
