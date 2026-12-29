@@ -59,14 +59,18 @@ class Examples(unittest.TestCase):
             with (place / "disk.img").open("wb") as disk:
                 disk.seek(OLD_SIZE - 8)
                 disk.write(b"old disk")
-            before = {path: path.stat().st_mtime_ns for path in place.iterdir() if path.is_file()}
+            def contents(path):
+                state = path.stat()  # the disk is too large to read
+                return (state.st_size, state.st_mtime_ns) if path.name == "disk.img" else path.read_bytes()
+
+            before = {path: contents(path) for path in place.iterdir() if path.is_file()}
             started = top / "started"
             started.touch()
             result = subprocess.run(["bash"], input=code, text=True, cwd=place, capture_output=True, timeout=20, env={
                 "PATH": f"{tools}:/usr/bin:/bin", "SERVER": str(server), "STARTED": str(started),
                 "FAIL_CURL": failures.get("curl", ""), "FAIL_MAKE": failures.get("make", "")})
-            self.assertEqual(before, {path: path.stat().st_mtime_ns for path in before}, "an old file changed")
-            self.assertEqual((place / "disk.img").stat().st_size, OLD_SIZE)
+            for path, old in before.items():
+                self.assertEqual(contents(path), old, f"the old {path.name} changed")
             starts = started.read_text().splitlines()
             for start in starts:
                 for file in re.findall(r"(?:file=|-cdrom )([^, ]+)", start):
