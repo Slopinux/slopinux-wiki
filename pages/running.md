@@ -40,7 +40,7 @@ Both exited services are one-shot tasks. Check `slopctl status network`: on succ
 
 ## What the image contains
 
-Check `ls /bin`. In `make run`, available tools include [[slopbox]], `slopctl`, `sloplog`, and `slopnet`. To use `spam`, `slopuser`, or `slopfetch`, choose [[live|Live]] or a [[installation|disk image]]. Building an additional program into `build/bin/` on the host does not copy it into the guest automatically.
+Check `ls /bin`. In `make run`, available tools include [[slopbox]], `slopctl`, `sloplog`, and `slopnet`. To use `spam` or `slopuser`, choose [[live|Live]] or a [[installation|disk image]]. `slopfetch` is a package. Building an additional program into `build/bin/` on the host does not copy it into the guest automatically.
 
 Every `make run` session starts from the archive `build/run-initramfs.cpio`. Files created in the guest disappear after shutdown, even if you write them in `/etc` or `/home`. The console log remains on the host in `build/logs/`. Avoid entering secrets during experiments. The plain `slopsh-initramfs.cpio` stays kernel-independent for image checks and reproducibility; the default `make run` development image includes slopnet and requires the selected kernel’s matching drivers.
 

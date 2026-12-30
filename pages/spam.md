@@ -3,7 +3,7 @@
 
 SPAM (Slop PAckage Manager) installs signed `.slpkg` archives, resolves dependencies, and keeps successive profile states. The `spam` program is in [[live|Live]] and on the [[installation|UEFI disk]]. The `make run` image does not include this command.
 
-At the December 28, 2026 snapshot, SPAM is developed in [its own repository](https://github.com/Slopinux/spam) and version 0.1.1 is published in the `core` and `dev` channels. It supports signed local, HTTP and HTTPS repositories with mirrors, publishing and key rotation, removal records, history/rollback/clean, outdated/upgrade, lockfiles, export/import, configuration files, `doctor`, `env shell`, completion, metapackages and `cache clean`. `spam build NAME` and `spam install --build NAME` build a signed recipe from a repository in an isolated sandbox whose seccomp filter is mandatory. Recipes may fetch HTTPS sources with an explicit `--ca` file. Named groups are postponed and cross-compilation is not built.
+At the December 28, 2026 snapshot, SPAM is developed in [its own repository](https://github.com/Slopinux/spam) and version 0.2.1 is published in the `core` and `dev` channels. It supports signed local, HTTP and HTTPS repositories with mirrors, publishing and key rotation, removal records, history/rollback/clean, outdated/upgrade, lockfiles, export/import, configuration files, `doctor`, `env shell`, completion, metapackages and `cache clean`. `spam build NAME` and `spam install --build NAME` build a signed recipe from a repository in an isolated sandbox whose seccomp filter is mandatory. Recipes may fetch HTTPS sources with an explicit `--ca` file. Named groups are postponed and cross-compilation is not built.
 
 [[#scope-and-profile]] · [[#local-installation]] · [[#versions]] · [[#upgrading]] · [[#removal]] · [[#rolling-back-changes]]
 
@@ -38,7 +38,7 @@ spam env shell work
 
 The last command starts a shell with the profile's programs at the front of `PATH`. `exit` restores the previous session. When managing packages, still pass `--profile work`. The `default` profile is permanently integrated into the system. In the user scope its programs are available through `~/.local/bin`.
 
-> The `--root DIRECTORY` option points to an alternative SPAM **state** directory. It does not install an operating system into that directory. `spam bootstrap` remains a project described in `docs/spam/BOOTSTRAP.md`.
+> The `--root DIRECTORY` option points to an alternative SPAM **state** directory. It does not install an operating system into that directory. `spam --sysroot DIRECTORY` works with a whole system that is mounted there, and `spam bootstrap DIRECTORY PACKAGE` makes one: the [[installation|installer]] uses both.
 
 ## Local installation
 
@@ -52,7 +52,7 @@ spam files example
 spam verify example
 ```
 
-Read the plan from the first command before running the second. `--key` accepts an Ed25519 public key: 32 binary bytes or 64 lowercase hexadecimal digits with an optional final LF. The file should have one hard link, belong to the caller or root, and not be writable by group or others. The path may not traverse symbolic links or `..` components.
+Read the plan from the first command before running the second. It has one short line for each package. `--key` accepts an Ed25519 public key: 32 binary bytes or 64 lowercase hexadecimal digits with an optional final LF. The file should have one hard link, belong to the caller or root, and not be writable by group or others. The path may not traverse symbolic links or `..` components.
 
 If the package needs a local library, add `--with ./library.slpkg`. You can repeat the option. All explicitly supplied archives, including unused ones, are verified with the same key. SPAM does not automatically scan neighboring files. `--with-optional` includes optional dependencies.
 
@@ -97,7 +97,7 @@ spam rdeps example
 spam remove example --dry-run
 ```
 
-If the plan is correct, run `spam remove example`. To remove a specific version, append `@1.2.3`. Before removing unneeded dependencies, inspect `spam autoremove --dry-run`. `spam mark-explicit NAME` keeps a program needed independently of other packages. A separate `spam autoremove` commits the changes.
+If the plan is correct, run `spam remove example`. SPAM refuses to remove a package that the running system needs, such as `slopsh` or `slopinit`. The option `--allow-remove-system` removes it all the same, and the computer may then not start any more: see [[repair]]. To remove a specific version, append `@1.2.3`. Before removing unneeded dependencies, inspect `spam autoremove --dry-run`. `spam mark-explicit NAME` keeps a program needed independently of other packages. A separate `spam autoremove` commits the changes.
 
 ## Rolling back changes
 
@@ -108,7 +108,7 @@ spam rollback --dry-run
 
 `spam rollback` creates a new state corresponding to the previous one. Repeating it without an argument can **undo the first rollback**. To go back several changes, choose a specific `g-…` identifier from `spam history` and pass it as the argument to `spam rollback`.
 
-`spam clean --dry-run --yes` shows the plan for deleting older history. `spam clean --yes` keeps the current state and three earlier ones. This will not reclaim space occupied by all archives in the `store`. Operations on a profile do not restore a user's personal files.
+`spam clean` frees space. `spam clean --dry-run --yes` shows what it would do, and `spam clean --yes` does it: the current state and the three before it stay, and packages that none of these states needs are removed from the disk. A package that you removed a moment ago is therefore freed only after three more changes. SPAM says how much it has freed and how much it keeps. Operations on a profile do not restore a user's personal files.
 
 ## Repair and migration
 

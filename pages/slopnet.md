@@ -40,7 +40,7 @@ In `links`, the numerator counts enabled interfaces with carrier and the denomin
 
 ## Static configuration
 
-For each interface, create a file `/etc/slop/slopnet/NAME.conf`. Read the name from `slopnet link`. The settings below apply **only to the default QEMU NAT network**. In `make run`, `eth0.conf` already exists.
+For each interface, create a file `/etc/slop/slopnet/NAME.conf`. Read the name from `slopnet link`. The settings below apply **only to the default QEMU NAT network**. In `make run`, `eth0.conf` already exists. It exists on an [[installation|installed system]] too, with the one line `method = dhcp`: put the lines of a fixed address in its place.
 
 ```ini
 address = 10.0.2.15/24
@@ -90,7 +90,7 @@ An image with a DHCPv4 server on its network can use an interface file with `met
 
 The process stays in the foreground. In the test image, a `simple` unit with `restart = always` supervises it. A template is in `config/slop/services-net-dhcp/available/`. Do not run a second client at the same time. To test the complete scenario on the host, use `make run-test-slopnet-dhcp`.
 
-When a lease is acquired, expect `bound ADDRESS/PREFIX`. If the server provides option 6, the client replaces DNS. On expiry, NAK, or normal shutdown, the client removes the lease route and address and restores configured DNS if it replaced it. `SIGKILL` or a crash prevents cleanup. DHCP blocks SIGTERM/SIGINT and polls them through a `signalfd` along with the DHCP socket, so normal stop, expiry or NAK restores configured nameservers before removing the lease route and address. After a failure, compare `addr`, `route`, and `resolv.conf` with the configuration files.
+When a lease is acquired, expect `bound ADDRESS/PREFIX`. If the server provides option 6, the client replaces DNS. If the cable or the network changes, the client asks for a new address by itself. A server that gives an address for less than 10 seconds is ignored. On expiry, NAK, or normal shutdown, the client removes the lease route and address and restores configured DNS if it replaced it. `SIGKILL` or a crash prevents cleanup. DHCP blocks SIGTERM/SIGINT and polls them through a `signalfd` along with the DHCP socket, so normal stop, expiry or NAK restores configured nameservers before removing the lease route and address. After a failure, compare `addr`, `route`, and `resolv.conf` with the configuration files.
 
 ## DNS and resolver
 
@@ -117,7 +117,7 @@ slopnet lookup -4 www.kernel.org
 slopnet connect -W 5 www.kernel.org 443
 ```
 
-1. `1 sent, 1 received` confirms the local loopback. If `eth0` is missing, check `slopctl status modules` and [[building#kernel-and-modules|module compatibility]].
+1. `1 sent, 1 received` confirms the local loopback. If `eth0` is missing, the kernel has no driver for the card: see [[hardware|which cards work]]. In `make run` also check `slopctl status modules` and [[building#kernel-and-modules|module compatibility]].
 2. In `make run`, expect the route `inet default via=10.0.2.2 dev=eth0`. If it is missing, check `slopctl status network` and `slopnet up -n`.
 3. Give `lookup` a bare host name, without `https://` or a slash. `no nameservers configured` means no servers are set; `no reply from the nameservers` means no response; `no such name` means the name does not exist.
 4. `connected to … port 443` on stderr confirms TCP. `connect` may then wait for data until the timeout expires. It does not negotiate TLS, so it does not check the certificate of an [[repositories|HTTPS repository]].
