@@ -1,17 +1,25 @@
 # Slopinux Live
 
-Live is a system booted from an ISO image into RAM. It provides a root text console, a desktop with a terminal, [[slopfetch]], [[slopuser]], and [[spam]]. When you power it off, changes stored in RAM are lost. It is one of the three Stage 10 media built by `make live-iso`; `make run-tests-media` boots the disk, installer and Live media through OVMF firmware and checks installation and persistence.
+Live is a system booted from an ISO image into RAM. It provides a root text console, a desktop with a terminal, [[slopuser]], and [[spam]]. When you power it off, changes stored in RAM are lost. Its ISO can be [downloaded](https://slopinux.github.io/download/) or built with `make live-iso`. `make run-tests-media` boots the disk, installer and Live media through OVMF firmware and checks installation and persistence.
 
 > Anyone with console access can obtain root without a password. Use a private virtual machine without a disk for experiments. Live does not mount disks automatically, but root can write to visible devices. The audio, network and hardware support limits are the same as the development images; see [[building#media|the media targets]].
 
-## Building and starting
+## Starting
 
-On the host, prepare [[building#slopboot|SlopBoot]], UEFI image tools, and [[building#kernel-and-modules|the selected kernel modules]]. The command below assumes OVMF is at the path used in the project. If your host stores the firmware elsewhere, change the `-bios` argument.
+With the ISO and `SHA256SUMS` from the [download page](https://slopinux.github.io/download/):
 
 ```sh
-make live-iso
-qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd \
-    -nic none -cdrom build/slopinux-live.iso
+grep ' slopinux-live.iso$' SHA256SUMS | sha256sum --check &&
+    qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd \
+        -nic none -cdrom slopinux-live.iso
+```
+
+To build it yourself, prepare [[building#slopboot|SlopBoot]], UEFI image tools, and [[building#kernel-and-modules|the selected kernel modules]]. Both commands assume OVMF is at the path used in the project. If your host stores the firmware elsewhere, change the `-bios` argument.
+
+```sh
+make live-iso &&
+    qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd \
+        -nic none -cdrom build/slopinux-live.iso
 ```
 
 The QEMU window shows the SlopBoot menu. Keys work after the window receives focus.
@@ -24,7 +32,7 @@ The QEMU window shows the SlopBoot menu. Keys work after the window receives foc
 
 ## First commands
 
-On the text console, run `slopfetch`, `id`, `ls /bin`, and `slopctl list`. In the graphical terminal, compare the `id` output with that from `tty1`. To return from the desktop to the root console, use `F2` or `Esc`. Shut down with `slopctl poweroff` on the root console.
+On the text console, run `uname -a`, `id`, `ls /bin`, and `slopctl list`. In the graphical terminal, compare the `id` output with that from `tty1`. To return from the desktop to the root console, use `F2` or `Esc`. Shut down with `slopctl poweroff` on the root console.
 
 The example starts QEMU without a network card. Live does not configure networking automatically. The presence of `slopnet` in `/bin` does not mean a card driver has been loaded. If you need ready-made NAT and DNS, choose [[running#first-session|make run]].
 

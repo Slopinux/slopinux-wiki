@@ -99,21 +99,21 @@ make slopsh-bench
 
 ## Media
 
-Stage 10 builds three kinds of UEFI media. SlopBoot, the project’s original bootloader, starts all of them. They have been tested only in QEMU with OVMF firmware. Turn Secure Boot off: the loader, its configuration and the initramfs are unsigned. There is no image to download yet.
+Stage 10 builds three kinds of UEFI media. SlopBoot, the project’s original bootloader, starts all of them. They have been tested only in QEMU with OVMF firmware. Turn Secure Boot off: the loader, its configuration and the initramfs are unsigned. The Live ISO and the installer are also on the [download page](https://slopinux.github.io/download/), built from the published packages.
 
 | Command | Result |
 |---|---|
 | `make live-iso` | `build/slopinux-live.iso`, a session in RAM. Press `G` in the boot menu for the desktop or `T` for the text console. It gives local root access without a password. |
-| `make iso` | `build/slopinux.iso`, a text installer. It accepts only an empty 321 MiB virtio disk with 512-byte sectors. |
-| `make image` | `build/slopinux.img`, the disk that the installer writes. Its first boot creates a user and sets both passwords. |
+| `make iso` | `build/slopinux.iso`, a text installer with SPAM packages. It accepts only an empty virtio disk of at least 512 MiB with 512-byte sectors. |
+| `make image` | `build/slopinux.img`, an installed disk that has the programs without packages. Its first boot creates a user and sets both passwords. |
 
 Besides the normal build tools, this needs Clang, `lld-link`, dosfstools, mtools, `xorriso` and the OVMF firmware. The kernel must have its boot and disk drivers built in, and the Live ISO also needs the matching modules. `make run-tests-media` boots all three media and checks installation and persistence.
 
 ```console
-git submodule update --init -- slopboot
-make live-iso
-qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd \
-    -nic none -cdrom build/slopinux-live.iso
+git submodule update --init -- slopboot &&
+    make live-iso &&
+    qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd \
+        -nic none -cdrom build/slopinux-live.iso
 ```
 
 Pass `KERNEL=` and the path of your firmware where they differ. Never give the installer a host disk; run it in a virtual machine with a new, empty disk image. See [[live]] and [[installation]] for the walkthroughs.
