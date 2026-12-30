@@ -13,7 +13,7 @@ Log in as `root` and type:
 slopctl poweroff
 ```
 
-`slopctl reboot` starts the machine again. Only `root` can do both, and there is no `su` or `sudo`: type `exit` and log in as `root`. The power button of a computer or virtual machine also switches it off, and Ctrl-Alt-Del restarts it. All of these stop the services and write your files to the disk first.
+`slopctl reboot` starts the machine again. Only `root` can do both, and there is no `su` or `sudo`: type `exit` and log in as `root`. The power button of a computer or virtual machine also switches it off, and Ctrl-Alt-Del restarts it, but not while the [[slopgfx|desktop]] is open. All of these stop the services and write your files to the disk first. [[slopinit]] says what a second Ctrl-Alt-Del does.
 
 Do not just close the window of a virtual machine: what was saved in the last half minute can be lost. `sync` writes everything to the disk at once.
 
@@ -70,7 +70,7 @@ slopuser passwd bob
 date -u -s "2027-01-15 18:30:00"
 ```
 
-Without `-u` the time that you give is local time.
+Without `-u` the time that you give is local time. In a virtual machine with KVM the new time lasts only until the next start, because the machine then takes the clock of its host.
 
 For local time set `TZ` in your session, with a rule and not with a name. This is central Europe:
 

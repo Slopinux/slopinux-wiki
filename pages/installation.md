@@ -49,13 +49,15 @@ boot() {
         -display none -serial stdio -monitor none -nic user,model=virtio-net-pci \
         -drive "file=${vm:?}/disk.img,format=raw,if=virtio" "$@"
 }
-boot -cdrom "${iso:?}" -boot order=d,strict=on
+boot -drive "file=${iso:?},media=cdrom,if=none,id=iso" -device ide-cd,drive=iso,bootindex=0
 ```
 
 1. After booting from the ISO, press Enter at `Press Enter to install Slopinux from this console:`. The question is on the screen and on the serial console, and the installer goes on where you answer. It checks that the signed list of its packages is still valid, and shows the disks of the computer with their size and model.
 2. Check the disk path passed to QEMU one more time. With one disk the question is `Type INSTALL vda to confirm:`; type exactly that and press Enter. With several disks it is `Type INSTALL and the name of the disk to confirm:`, for example `INSTALL sda`. Any other answer cancels the operation.
 3. Wait for `Slopinux is installed and verified. Remove the medium and boot the disk.` Only after the confirmation does the installer read the whole disk, which must contain only zeros, write the layout, install the packages, and check them again from the disk. Making the disk startable is its last step. Then it waits: read the message and press Enter to switch the machine off.
-4. In the host terminal, type just `boot`. Without `-cdrom`, QEMU boots from the disk.
+4. In the host terminal, type just `boot`. Without the ISO, QEMU boots from the disk.
+
+`bootindex=0` makes the firmware start the ISO. Without it a disk that was already started once comes first, also with `-boot order=d`.
 
 ## First boot
 

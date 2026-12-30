@@ -62,7 +62,19 @@ route add default via 10.0.2.2 dev eth0
 nameserver 10.0.2.3
 ```
 
-`slopnet up` reads all files, enables `lo` and selected interfaces, adds addresses and routes, and writes configured DNS servers. On success it prints nothing. Reapplying the same configuration is allowed. Removing a line from a file does not delete an existing route.
+`slopnet up` reads all files, enables `lo` and selected interfaces, adds addresses and routes, and writes configured DNS servers. On success it prints nothing. Reapplying the same configuration is allowed. Addresses that an earlier configuration has set and no file names any more are removed, and so is a default route that does not fit the file. What you added with `slopnet addr add` stays.
+
+### Changing between DHCP and a fixed address
+
+Change the file as `root`, check it, and restart the service. It ends a running DHCP client, removes the old address and sets the new one:
+
+```sh
+slopnet up -n
+slopctl restart network
+slopnet check
+```
+
+With a mistake in a file nothing is configured, and `slopctl status network` shows `failed`. The reason is in the journal: `sloplog -u network`. Once after an update from slopnet 0.1.1 the old address can stay until you restart the computer, because that version did not mark its addresses.
 
 ### File rules
 

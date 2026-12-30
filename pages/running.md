@@ -48,7 +48,7 @@ Every `make run` session starts from the archive `build/run-initramfs.cpio`. Fil
 
 `make run-vga` boots `vga-initramfs` with slopsh on `tty1` and a serial kernel log; `make run-vga-login` puts getty/login on both `ttyS0` and `tty1`. `make run-test-vga` and `make run-test-vga-shell` are their headless QMP tests.
 
-`make run-gfx QEMU_DISPLAY=gtk` boots the dedicated `gfx-initramfs` with the kernel’s `bochs`, `i8042`, `atkbd`, `evdev` and `psmouse` drivers and devpts, leaving a serial root shell. At that prompt run `slopgfx desktop`, `slopgfx desktop files pad` or `slopgfx desktop terminal`. Esc exits a session and F2 restores tty1. Default images do not load graphics modules or include `slopgfx`. See [[slopgfx]] for commands, shortcuts, the terminal and troubleshooting.
+`make run-gfx QEMU_DISPLAY=gtk` boots the dedicated `gfx-initramfs` with the kernel’s `bochs`, `i8042`, `atkbd`, `evdev` and `psmouse` drivers and devpts, leaving a serial root shell. At that prompt run `slopgfx desktop`, `slopgfx desktop files pad` or `slopgfx desktop terminal`. `F2` or `Ctrl-Alt-Backspace` ends a session and goes back to tty1; Esc goes to the program. Default images do not load graphics modules or include `slopgfx`. See [[slopgfx]] for commands, shortcuts, the terminal and troubleshooting.
 
 For a persistent test system, `make stage6-root-image` builds a reproducible 256 MiB ext4 root on virtio. `make run-test-stage6-system` boots it twice to check login, accounts, per-user services and journal persistence; see [[testing#data-persistence]]. For real UEFI media, use [[live]] or [[installation]].
 

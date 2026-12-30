@@ -50,7 +50,7 @@ spam --sysroot /mnt rollback g-ID
 spam --sysroot /mnt check
 ```
 
-Read the list of the first command: the program that is missing has to come back in it. Do not leave the ID out. Without one, `rollback` undoes only the last change, which may be a harmless later one, and a second `rollback` [[spam#rolling-back-changes|undoes the first]].
+Read the list of the first command: the package with the missing program has to come back in it. Do not leave the ID out. Without one, `rollback` undoes only the last change, which may be a harmless later one, and a second `rollback` [[spam#rolling-back-changes|undoes the first]].
 
 `check: PASS` means that every file of the packages in this state is complete. SPAM cannot know that a program is missing if no package in the state has it. If the system still does not start, repeat this with an older state.
 
