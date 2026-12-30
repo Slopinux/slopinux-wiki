@@ -97,7 +97,7 @@ spam rdeps example
 spam remove example --dry-run
 ```
 
-If the plan is correct, run `spam remove example`. SPAM refuses to remove a package that the running system needs, such as `slopsh` or `slopinit`. The option `--allow-remove-system` removes it all the same, and the computer may then not start any more: see [[repair]]. To remove a specific version, append `@1.2.3`. Before removing unneeded dependencies, inspect `spam autoremove --dry-run`. `spam mark-explicit NAME` keeps a program needed independently of other packages. A separate `spam autoremove` commits the changes.
+If the plan is correct, run `spam remove example`. SPAM refuses to remove a package that the running system needs, such as `slopsh` or `slopinit`. Only the option `--allow-remove-system` allows it, and `slopbase`, which needs all these packages, must go first. The computer may then not start any more: see [[repair]]. To remove a specific version, append `@1.2.3`. Before removing unneeded dependencies, inspect `spam autoremove --dry-run`. `spam mark-explicit NAME` keeps a program needed independently of other packages. A separate `spam autoremove` commits the changes.
 
 ## Rolling back changes
 

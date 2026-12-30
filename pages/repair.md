@@ -10,13 +10,15 @@ The [[live|Live ISO]] can mount the disk of an [[installation|installed system]]
 
 ## Starting Live with the disk
 
-On the host, with the disk image as a second drive. Take text mode (`T`):
+On the host, with the disk image as a second drive:
 
 ```sh
 qemu-system-x86_64 -m 1024 -bios /usr/share/edk2/x64/OVMF.4m.fd -nic none \
-    -cdrom slopinux-live.iso -boot order=d,strict=on \
+    -drive file=slopinux-live.iso,media=cdrom,if=none,id=live -device ide-cd,drive=live,bootindex=0 \
     -drive file=disk.img,format=raw,if=virtio
 ```
+
+`bootindex=0` is important: without it the firmware starts the disk. The menu of Live has `Live` in its title. Press `T` or Enter there for text mode. On a real computer choose the USB stick or DVD in the boot menu of the firmware.
 
 In Live, mount the second partition. On another controller the disk is `sda2` or `nvme0n1p2`; `ls /sys/block` shows the disks.
 
