@@ -36,15 +36,23 @@ slopctl poweroff
 
 ## Going back to earlier packages
 
-If the system does not start since an upgrade or a removal, go back to the packages from before:
+If the system does not start since an upgrade or a removal, go back to the packages from before. First look at the states that SPAM has kept:
 
 ```sh
 spam --sysroot /mnt history
-spam --sysroot /mnt rollback
+```
+
+The newest state is at the top. Each line has the ID of the state, the number of its packages and the change that led to it. Find the change after which the system did not start any more, and take the state **below** it. Put its ID in the place of `g-ID`. The first command only shows what would change:
+
+```sh
+spam --sysroot /mnt rollback g-ID --dry-run
+spam --sysroot /mnt rollback g-ID
 spam --sysroot /mnt check
 ```
 
-`check: PASS` means that every file of the packages is complete again.
+Read the list of the first command: the program that is missing has to come back in it. Do not leave the ID out. Without one, `rollback` undoes only the last change, which may be a harmless later one, and a second `rollback` [[spam#rolling-back-changes|undoes the first]].
+
+`check: PASS` means that every file of the packages in this state is complete. SPAM cannot know that a program is missing if no package in the state has it. If the system still does not start, repeat this with an older state.
 
 ## A wrong service file
 

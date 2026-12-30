@@ -108,7 +108,7 @@ spam rollback --dry-run
 
 `spam rollback` creates a new state corresponding to the previous one. Repeating it without an argument can **undo the first rollback**. To go back several changes, choose a specific `g-…` identifier from `spam history` and pass it as the argument to `spam rollback`.
 
-`spam clean` frees space. `spam clean --dry-run --yes` shows what it would do, and `spam clean --yes` does it: the current state and the three before it stay, and packages that none of these states needs are removed from the disk. A package that you removed a moment ago is therefore freed only after three more changes. SPAM says how much it has freed and how much it keeps. Operations on a profile do not restore a user's personal files.
+`spam clean` frees space. `spam clean --dry-run --yes` shows what it would do, and `spam clean --yes` does it: the current state and the three before it stay, and packages that none of these states needs are removed from the disk. A package that you removed a moment ago is therefore freed after three more changes at the earliest. It stays longer if another profile or a lockfile needs it. SPAM says how much it has freed and how much it keeps. Operations on a profile do not restore a user's personal files.
 
 ## Repair and migration
 

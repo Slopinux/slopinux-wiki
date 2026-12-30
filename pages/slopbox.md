@@ -69,7 +69,7 @@ printf 'cat\ndog\ncat\n' | sort | uniq -c
 
 | Task | Example |
 |---|---|
-| Set the clock, as `root` and in UTC | `date -s "2027-01-15 18:30:00"` |
+| Set the clock, as `root` and in UTC. Without `-u` the time is local time | `date -u -s "2027-01-15 18:30:00"` |
 | Write everything to the disk now, for example before a USB stick is pulled out | `sync` |
 | Empty the screen, also after a binary file has upset it | `clear` |
 

@@ -64,11 +64,13 @@ slopuser passwd bob
 
 ## Clock and time zone
 
-`date` shows the time in UTC. The clock comes from the computer. If it is wrong, `root` can set it, also in UTC:
+`date` shows the local time, which is UTC until you set a time zone. `date -u` always shows UTC. The clock comes from the computer. If it is wrong, `root` can set it in UTC:
 
 ```sh
-date -s "2027-01-15 18:30:00"
+date -u -s "2027-01-15 18:30:00"
 ```
+
+Without `-u` the time that you give is local time.
 
 For local time set `TZ` in your session, with a rule and not with a name. This is central Europe:
 
