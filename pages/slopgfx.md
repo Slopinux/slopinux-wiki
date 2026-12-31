@@ -21,7 +21,7 @@ slopgfx desktop terminal
 
 `make run-test-gfx` is the headless QEMU integration suite with QMP, screenshots, input and a clean poweroff. Press `F2` or `Ctrl-Alt-Backspace` to leave a desktop session and return to the console. In Live, press `G` in the SlopBoot menu to start the desktop or run `slopgfx desktop --live terminal` from the console after connecting devices.
 
-The desktop needs an active, unused `tty1` console, root access to input and evdev keyboard/mouse devices, and a 32-bit XRGB8888 `/dev/fb0` framebuffer with resolution from 640×480 to 4096×2160.
+The desktop needs an active, unused `tty1` console, `root`, a keyboard and a mouse or tablet, and a 32-bit XRGB8888 `/dev/fb0` framebuffer with resolution from 640×480 to 4096×2160.
 
 ## Commands
 
@@ -105,7 +105,7 @@ slopgfx desktop --observe 2 'slopui inspect'
 
 ## KMS and benchmark
 
-`slopgfx desktop --kms` opens `/dev/dri/card0`, requires one active CRTC matching the fbdev mode, creates two scanout buffers and requests event-driven page flips. A setup or first-submit failure falls back explicitly to unsynchronised fbdev; a lost flip event during operation ends the session rather than guessing which buffer is free. Esc restores the original framebuffer and text console.
+`slopgfx desktop --kms` opens `/dev/dri/card0`, requires one active CRTC matching the fbdev mode, creates two scanout buffers and requests event-driven page flips. A setup or first-submit failure falls back explicitly to unsynchronised fbdev; a lost flip event during operation ends the session rather than guessing which buffer is free. `F2` restores the original framebuffer and text console.
 
 `slopgfx bench` drives 600 synthetic mouse reports at 60 Hz for ten seconds over eight retained images and reports copied pixels, renderer CPU time, composition latency and synthetic input-to-copy latency. `--kms` adds input-to-event timing and uses flip completions instead of copy completion. The recorded 2026-12-17 KVM measurements on QEMU bochs-drm at 1280×800 had no late frames and a p95 input-to-event time under two 60 Hz refresh periods; timings vary by host and are not a CI pass gate.
 

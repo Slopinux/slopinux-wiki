@@ -38,7 +38,7 @@ The example starts QEMU without a network card. Live does not configure networki
 
 ## Returning to the console after choosing graphics
 
-The desktop needs a keyboard, a mouse reporting relative motion, and a 32-bit XRGB framebuffer. Live waits up to four seconds for input devices. If they fail, it stays in text mode. After connecting devices, try on `tty1`:
+The desktop needs a keyboard, a mouse or tablet, and a 32-bit XRGB framebuffer. Live waits up to four seconds for input devices. If they fail, it stays in text mode. After connecting devices, try on `tty1`:
 
 ```sh
 slopgfx info

@@ -29,7 +29,9 @@ The output of `list` includes name, state, autostart information, PID, and descr
 | `slopctl reload` | Re-reads definitions and applies changes |
 | `slopctl poweroff`, `slopctl reboot` | Powers off the system or requests a reboot |
 
-The power button does the same as `slopctl poweroff`, and Ctrl-Alt-Del the same as `slopctl reboot`. After a mistake in a file `slopctl status NAME` says what is wrong, and `slopctl reload` leaves a running service as it is. If no login works because of such mistakes, slopinit starts a login for `root` on each console, so the files can be repaired.
+The power button does the same as `slopctl poweroff`, and Ctrl-Alt-Del the same as `slopctl reboot`. While the [[slopgfx|desktop]] is open, Ctrl-Alt-Del does nothing: leave it first with `F2`. After a mistake in a file `slopctl status NAME` says what is wrong, and `slopctl reload` leaves a running service as it is. If no login works because of such mistakes, slopinit starts a login for `root` on each console, so the files can be repaired.
+
+Wait for the normal restart whenever you can, also if a service needs a minute to stop. A second Ctrl-Alt-Del is only for a shutdown that does not end: from the moment that the console says so, it restarts at once. **It can lose data**: what services write while they stop, and on a slow disk also files that you saved shortly before the first Ctrl-Alt-Del, because slopinit waits only three seconds for the disk.
 
 The client connects to `/run/slop/control.sock` (mode `0600`). In a graphical window running as a regular user, permission denial is expected. Check `id`. Do not change socket permissions to bypass the denial.
 
@@ -52,6 +54,8 @@ slopctl enable --now test
 slopctl status test
 sloplog -u test -n 5
 ```
+
+The newest line can reach the journal a moment later, and right after `slopctl restart logger` `sloplog` may fail once. Try it again then.
 
 If a service does not start, `slopctl start` and `slopctl status` say why: a line `reason=`, for example a program that does not exist, or a line of the file that is wrong. `exit=` is the status with which the program ended. There can be at most 64 service files; with more, `slopctl reload` changes nothing and says so.
 
