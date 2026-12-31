@@ -4,17 +4,17 @@ Slopinux is an experimental Linux distribution for x86-64. AI agents build its o
 
 ## Current snapshot
 
-This wiki describes the project at the December 28, 2026 snapshot: the main repository at [22baa53b](https://github.com/Slopinux/slopinux/commit/22baa53b98cebef6de4372f36e2e04b10abc8808) and the `main` branch of each component repository on that day.
+This wiki describes the project at the December 31, 2026 snapshot: the main repository at [f672113e](https://github.com/Slopinux/slopinux/commit/f672113e8cc1badd79f61d78aa80b19c1a06cee9) and the `main` branch of each component repository on that day.
 
-Stages 1–6 are complete. Stage 7 is deferred; the December 8 security audit findings ([#131–#143](https://github.com/Slopinux/slopinux/issues/131)) and policy issues #115–#119 are closed. Stage 8 is current: SPAM items #1–#13 and compiler items 14a–14n are merged, named groups and cross-compilation are postponed, and owner acceptance of 14k–14n remains open. Stage 9 networking is implemented and system-tested, with the owner’s completion declaration pending. Stage 10 has working disk, installer and Live media tested in QEMU. The [first ISOs](https://slopinux.github.io/download/) can be downloaded since December 29; there is no stable release yet.
+Stages 1–6 are complete. Stage 7 is deferred; the December 8 security audit findings ([#131–#143](https://github.com/Slopinux/slopinux/issues/131)) and policy issues #115–#119 are closed. Stage 8 is current: SPAM items #1–#13 and compiler items 14a–14n are merged, named groups and cross-compilation are postponed, and owner acceptance of 14k–14n remains open. Stage 9 networking is implemented and system-tested, with the owner’s completion declaration pending. Stage 10 has working disk, installer and Live media tested in QEMU. The [first ISOs](https://slopinux.github.io/download/) can be downloaded; there is no stable release yet.
 
-The [last completed CI run](https://github.com/Slopinux/slopinux/actions/runs/52207772163) on `main`, at 18a25523, passed all five jobs. The [run for this snapshot](https://github.com/Slopinux/slopinux/actions/runs/52289416972) was pending when checked. The [[testing|testing guide]] covers the 48 QEMU suites and component repositories. This wiki update did not rerun OS tests.
+Every program and library has a [repository of its own](contributing#repositories) since December 29. On December 31 the programs were released again, all made with the same SDK 5, and the main repository builds the images from these releases. The [last completed CI run](https://github.com/Slopinux/slopinux/actions/runs/52959405780) on `main`, at dc63d5b2, passed; the snapshot adds only a document to it. The [[testing|testing guide]] covers the suites there and in the component repositories. This wiki update did not rerun OS tests.
 
 ## What runs today
 
-Current x86-64 images boot in QEMU from an initramfs, the Stage 6 ext4 root or UEFI media. [[slopinit]] runs as PID 1; `slopctl` manages services, [[sloplog|sloplog]] queries the persistent journal, and [[slopbox]] provides 43 core utilities. `make run` (alias `make run-slopsh`) boots to [[slopsh]] with job control, editing, networking and DNS through QEMU NAT. The ext4 test root adds console login, [[slopuser|users]], `passwd` and persistence. A disk image, an installer ISO and a Live ISO start through the project’s SlopBoot loader. The Live ISO and a dedicated test image include the [[slopgfx|slopgfx desktop]].
+Current x86-64 images boot in QEMU from an initramfs, the Stage 6 ext4 root or UEFI media. [[slopinit]] runs as PID 1; `slopctl` manages services, [[sloplog|sloplog]] queries the persistent journal, and [[slopbox]] provides 44 core utilities. `make run` (alias `make run-slopsh`) boots to [[slopsh]] with job control, editing, networking and DNS through QEMU NAT. The ext4 test root adds console login, [[slopuser|users]], `passwd` and persistence. A disk image, an installer ISO and a Live ISO start through the project’s SlopBoot loader. The Live ISO and a dedicated test image include the [[slopgfx|slopgfx desktop]].
 
-Programs are also published as signed SPAM packages. The live `core` channel has the base programs; `dev` has newer releases, the C library, the [[slopcc|slopcc compiler]] and most recipes. [[repositories|SPAM repositories]] and [[spam|package management]] cover installation, versions and verification. Most components now live in [repositories of their own](contributing#repositories).
+Programs are also published as signed SPAM packages. The live `core` channel has the base programs, the C library, the [[slopcc|slopcc compiler]] and the [[slopgfx|desktop]] as binaries; `dev` has every release first, and most recipes. [[repositories|SPAM repositories]] and [[spam|package management]] cover installation, versions and verification.
 
 ## First boot
 
@@ -53,7 +53,7 @@ Slopinux’s own code is MIT-licensed. Stage 5 completed the Unix shell and inte
 
 Paths such as `docs/`, `scripts/` and `config/` in articles refer to the main [Slopinux repository](https://github.com/Slopinux/slopinux). Links to source files are pinned to snapshot commits where practical. The installation guide targets an isolated virtual machine; privileged Slopinux tools should stay inside QEMU.
 
-- [Upstream status and test evidence](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/STATUS.md)
-- [Project vision](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/VISION.md)
-- [Roadmap and acceptance criteria](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ROADMAP.md)
-- [Decentralization plan](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/DECENTRALIZATION.md)
+- [Upstream status and test evidence](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/STATUS.md)
+- [Project vision](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/VISION.md)
+- [Roadmap and acceptance criteria](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/ROADMAP.md)
+- [Decentralization plan](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/DECENTRALIZATION.md)

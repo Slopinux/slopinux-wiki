@@ -6,9 +6,9 @@
 
 ## Current state
 
-As of December 28, 2026, all 14 compiler changes are merged and the compiler is developed in [its own repository](https://github.com/Slopinux/slopcc). Version 0.1.3 is in the channels `core` and `dev`. Upstream rates the compiler unit-tested. Owner acceptance remains open for UBSan instrumentation, optimisation, self-hosting and package delivery (14k–14n).
+As of December 31, 2026, all 14 compiler changes are merged and the compiler is developed in [its own repository](https://github.com/Slopinux/slopcc). Version 0.2.0 is in the channels `core` and `dev`. Upstream rates the compiler unit-tested. Owner acceptance remains open for UBSan instrumentation, optimisation, self-hosting and package delivery (14k–14n).
 
-The compiler can rebuild itself. The GCC-built compiler builds a second copy, which then builds a third. The [roadmap](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ROADMAP.md) records byte-identical stage 2 and 3 outputs at both `-O0` and `-O1`. The self-hosting suites run in the compiler’s repository, where the [CI run for a49e9fc1](https://github.com/Slopinux/slopcc/actions/runs/52193831714) passed on December 28.
+The compiler can rebuild itself. The GCC-built compiler builds a second copy, which then builds a third. The [roadmap](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/ROADMAP.md) records byte-identical stage 2 and 3 outputs at both `-O0` and `-O1`. The self-hosting suites run in the compiler’s repository, where the [CI run for 480450ba](https://github.com/Slopinux/slopcc/actions/runs/52893692998), the released version 0.2.0, passed on December 31.
 
 In QEMU, SPAM uses `slopcc-bootstrap` to compile `slopcc` from source, then builds, installs and runs `slophello` with the new toolchain. The packages are in the channels `core` and `dev` of the [[repositories|repositories]]. On the day of the 0.1.2 release, an ordinary user in QEMU upgraded to it, went back, and built it from its recipe with the same bytes for the tools, the library and `start.o`. Recipes of the other components build with it.
 
@@ -59,7 +59,7 @@ cc hello.c -o hello
 
 A warning names a probable mistake, with the file and the line: `if (x = 5)`, a `printf` format that does not fit, or a variable that never got a value. The program is still built. `-Wall` finds more, such as a function without `return`. `-Werror` stops at a warning, and `-w` shows none. In the guest, place files in your working directory; on the host, `build/bin/cc` follows the same rules.
 
-On the **host**, in the main repository directory, build the tools with:
+On the **host**, in the [`slopcc` repository](https://github.com/Slopinux/slopcc), build the tools with:
 
 ```sh
 make slopcc slopas
@@ -116,7 +116,7 @@ slopcc -c -o file.o file.c
 `-c` invokes the adjacent `slopas`. Link separately with `slopld`. Optimisation defaults to `-O0`; use `-O1` or `-O` for constant folding, dead-code elimination and register allocation.
 
 - `make slopcc-selfhost` compares stages 2 and 3 at both optimisation levels.
-- `make check`, `make run-tests` and `make release` run its suites and prepare the unsigned packages. Some suites need extra tools; see [its README](https://github.com/Slopinux/slopcc/blob/a49e9fc1462a4bf698976c04c1be76c79838a015/README.md).
+- `make check`, `make run-tests` and `make release` run its suites and prepare the unsigned packages. Some suites need extra tools; see [its README](https://github.com/Slopinux/slopcc/blob/480450ba1c9c3a34ff892018b6f168aa511accd6/README.md).
 - In the main repository, `make slopcc-components-test` and the last 12 suites of `make run-tests` check the other components as built by the pinned `slopcc` release. `make run-test-slopcc-package` runs the sandboxed package builds.
 
 ## Diagnostics
@@ -137,6 +137,6 @@ build/bin/slopcc -fsyntax-only -I build/include build/hello.c
 - The compiler supports thread-local storage and a subset of integer atomics. Variable-length arrays, complex types and unrestricted inline assembly remain outside its scope.
 - `slopcc` has no default include directories; `cc` adds those of sloplibc, and build recipes pass include paths explicitly. `__DATE__` and `__TIME__` stay fixed for reproducible builds.
 - GCC still builds the images’ programs, the initial toolchain, `malloc-debug`, `malloc-test`, `sandbox-probe` and the C portions of Rust tests.
-- The package still carries the C library. A later version will depend on the separate `sloplibc` package instead ([#523](https://github.com/Slopinux/slopinux/issues/523)). Until then SPAM refuses to install both in one profile.
+- Since version 0.2.0 the C library is not in the package. It comes from the package [[sloplibc]], which SPAM installs with the compiler. A recipe written for an older `slopcc` that names `/deps/slopcc/lib` has to ask for `slopcc@<0.2.0`, or name `sloplibc` as a build package and use `/deps/sloplibc/lib`.
 
-Sources: [compiler manual and handoff](https://github.com/Slopinux/slopcc/blob/a49e9fc1462a4bf698976c04c1be76c79838a015/docs/slopcc/README.md), [compiler sources](https://github.com/Slopinux/slopcc/tree/a49e9fc1462a4bf698976c04c1be76c79838a015/slopcc), [Stage 8 criteria](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ROADMAP.md), [driver test](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/Makefile).
+Sources: [compiler manual and handoff](https://github.com/Slopinux/slopcc/blob/480450ba1c9c3a34ff892018b6f168aa511accd6/docs/slopcc/README.md), [compiler sources](https://github.com/Slopinux/slopcc/tree/480450ba1c9c3a34ff892018b6f168aa511accd6/slopcc), [Stage 8 criteria](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/ROADMAP.md), [driver test](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/Makefile).

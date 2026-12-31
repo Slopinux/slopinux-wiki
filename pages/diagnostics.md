@@ -80,4 +80,4 @@ On the host, save the output of `git rev-parse HEAD`, the exact `make` target, t
 
 See [[contributing]] for where to open an issue in the component’s own repository or the main repository.
 
-Sources: [upstream README](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/README.md), [status and known issues](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/STATUS.md), [test matrix](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/TESTING.md).
+Sources: [upstream README](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/README.md), [status and known issues](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/STATUS.md), [test matrix](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/TESTING.md).

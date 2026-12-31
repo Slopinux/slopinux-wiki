@@ -1,6 +1,6 @@
 # sloplibc
 
-sloplibc provides startup code, C library functions, and the Linux x86-64 kernel interface. It also supplies allocation, strings, stdio, mathematics, time, identity, terminal and socket interfaces, a re-entrant resolver and timed TCP connect, `mmap`/`ioctl` for framebuffer and DRM access, and native pthread lifecycle with static TLS. Version 0.1.0 is released from [its own repository](https://github.com/Slopinux/sloplibc). Rust components call the C libraries through `sloplibc/rust/ffi.rs`. Public headers are in `include/` in the library repository (the main tree keeps `sloplibc/` while images are built from it). Before porting a program, check those headers for required declarations and the behavior of the functions you use.
+sloplibc provides startup code, C library functions, and the Linux x86-64 kernel interface. It also supplies allocation, strings, stdio, mathematics, time, identity, terminal and socket interfaces, a re-entrant resolver and timed TCP connect, `mmap`/`ioctl` for framebuffer and DRM access, and native pthread lifecycle with static TLS. Version 0.1.1 is released from [its own repository](https://github.com/Slopinux/sloplibc) and published as a package in the `core` and `dev` channels; [[slopcc]] installs it with itself. Rust components call the C libraries through `sloplibc/rust/ffi.rs`. Public headers are in `include/` in the library repository. Before porting a program, check those headers for required declarations and the behavior of the functions you use.
 
 ## From startup to main
 
@@ -53,7 +53,7 @@ For a non-blocking descriptor, the caller must decide how to handle `EAGAIN` and
 
 During project builds, GCC works with `-ffreestanding`, `-fno-builtin`, and `-nostdinc`, among others. Linking uses `-static -no-pie -nostdlib -nostartfiles -nodefaultlibs`. The compiler can still generate, for example, a call to `memcpy` when copying a large structure.
 
-On the host after `make slopsh`, you can inspect a program without running it:
+On the host after `make` in the main repository, you can inspect a program without running it:
 
 ```sh
 readelf -h build/bin/slopsh
@@ -66,6 +66,6 @@ Expect ELF64 for x86-64, no `INTERP` or `DYNAMIC` segments, no dynamic section, 
 
 ## Tests
 
-On the host, `make libc-test-run` runs the library suites, `make malloc-debug-run` tests allocation and deallocation, and `make run-test-libc` runs tests in QEMU. If a UBSan variant fails, see [[testing#ubsan-trap|how to analyze the trap]].
+In the `sloplibc` repository, `make libc-test-run` runs the library suites, `make malloc-debug-run` tests allocation and deallocation, and `make run-test-libc` runs tests in QEMU. If a UBSan variant fails, see [[testing#ubsan-trap|how to analyze the trap]].
 
-Sources: [sloplibc repository](https://github.com/Slopinux/sloplibc/tree/6a4afdf5a5b4a9c5e29d3feaa0215b7ba8353174), [interface and test inventory](https://github.com/Slopinux/sloplibc/blob/6a4afdf5a5b4a9c5e29d3feaa0215b7ba8353174/docs/sloplibc/STATUS.md), [architecture](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ARCHITECTURE.md), `scripts/toolchain.mk`, [ELF audit](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/scripts/elf-audit.py).
+Sources: [sloplibc repository](https://github.com/Slopinux/sloplibc/tree/c35656f4124d2d432d6d7cbce50dc0d67e0a1be3), [interface and test inventory](https://github.com/Slopinux/sloplibc/blob/c35656f4124d2d432d6d7cbce50dc0d67e0a1be3/docs/sloplibc/STATUS.md), [architecture](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/ARCHITECTURE.md), `scripts/toolchain.mk`, [ELF audit](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/scripts/elf-audit.py).

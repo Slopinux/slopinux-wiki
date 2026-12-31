@@ -2,7 +2,7 @@
 
 A repository provides metadata, archives, and optionally build recipes. This article covers the [[spam]] client. Use the same account and [[spam#scope-and-profile|scope]] throughout the procedure.
 
-The repositories are separate channels under `https://spam.piwo.ovh`: `core` has the programs of the base system, `slopcc` and `slopgfx` as binaries; `dev` has the newest releases, the C library, `slopcc`, `slopfetch` and `slopmatrix`, most of them also as recipes; `extra` has `slopfetch`; `community` is empty. Packages are signed by an owner on their own computer, except those of `slophello`, which its CI signs. This is test infrastructure, not a production trust root, and the cryptography has not had an independent review. The former `main` channel was withdrawn.
+The repositories are separate channels under `https://spam.piwo.ovh`: `core` has the programs of the base system, `slopcc`, the C library and `slopgfx` as binaries; `dev` has every release first, also of `slopfetch`, `slopmatrix` and `slophello`, most of them also as recipes; `extra` has `slopfetch`; `community` is empty. Packages are signed by an owner on their own computer. This is test infrastructure, not a production trust root, and the cryptography has not had an independent review. The former `main` channel was withdrawn.
 
 ## Before adding a source
 
@@ -26,7 +26,7 @@ Use an absolute path without `.` or `..` components. Repositories are shared by 
 
 ## HTTPS source
 
-The example refers to the `dev` test channel. Before use, check the current address, digest, and certificate with the operator. In [`docs/spam/LIVE-REPO.md` at the 22baa53b snapshot](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/spam/LIVE-REPO.md), the following was published:
+The example refers to the `dev` test channel. Before use, check the current address, digest, and certificate with the operator. In [`docs/spam/LIVE-REPO.md` at the f672113e snapshot](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/spam/LIVE-REPO.md), the following was published:
 
 ```text
 https://spam.piwo.ovh/dev
@@ -54,7 +54,7 @@ spam info slophello
 spam install slophello --dry-run
 ```
 
-After checking the source and version, use `spam install slophello`, then `spam verify slophello` and `spam files slophello`. The `dev` channel listing of December 22, 2026 included `slophello` and [[slopcc]]. That is historical information; current availability is shown by `spam search` after a successful `update`. The former `main` channel was withdrawn.
+After checking the source and version, use `spam install slophello`, then `spam verify slophello` and `spam files slophello`. `spam search` shows what a channel has now, after a successful `update`.
 
 ## Removing a source
 
@@ -72,4 +72,4 @@ After checking the source and version, use `spam install slophello`, then `spam 
 | Expected version is missing | Check source priority, `spam repo list`, `spam info`, and profile pins |
 | Package is visible but command is missing | Compare `spam files NAME`, the active profile, and `PATH` |
 
-Sources: [test channel description](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/spam/LIVE-REPO.md), [SPAM client documentation](https://github.com/Slopinux/spam/blob/460658f71c22471ff5421de9f4023d923d83da3b/docs/spam/README.md) (Repository commands, HTTPS repositories), [sloptls reference](https://github.com/Slopinux/sloptls/blob/0b6145bd19bc20c3aa56e690ad5f69169702a072/docs/sloptls/README.md), [architecture notes](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ARCHITECTURE.md). The project’s cryptographic implementations have not undergone an independent audit.
+Sources: [test channel description](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/spam/LIVE-REPO.md), [SPAM client documentation](https://github.com/Slopinux/spam/blob/f3dd162e6ebaf8cea5f6642aa057916dedd51f66/docs/spam/README.md) (Repository commands, HTTPS repositories), [sloptls reference](https://github.com/Slopinux/sloptls/blob/0b6145bd19bc20c3aa56e690ad5f69169702a072/docs/sloptls/README.md), [architecture notes](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/ARCHITECTURE.md). The project’s cryptographic implementations have not undergone an independent audit.

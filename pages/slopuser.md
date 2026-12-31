@@ -2,7 +2,7 @@
 [[Alias:Accounts]]
 [[Alias:Login]]
 
-`slopuser` and `passwd` manage accounts. It is easiest to practice on a copy of a [[installation|virtual disk]]. Changes in Live disappear after power-off; in `make run`, the `slopuser` tool is not installed. At the December 28, 2026 snapshot, `slopuser`, `getty`, `login` and `passwd` are still developed in the main repository, with their move to a separate repository prepared.
+`slopuser` and `passwd` manage accounts. It is easiest to practice on a copy of a [[installation|virtual disk]]. Changes in Live disappear after power-off; in `make run`, the `slopuser` tool is not installed. They are developed together with `getty` and `login` in [their own repository](https://github.com/Slopinux/slopuser); version 0.1.2 is published in the `core` and `dev` channels.
 
 [[#creating-an-account]] · [[#changing-a-password-and-locking]] · [[#login-incorrect]] · [[#check-and-repair]] · [[#rescue-mode]]
 
@@ -78,4 +78,4 @@ If nobody can log in, an administrator with access to a private console can add 
 
 The rescue shell runs as root without authentication, before reading service definitions. Run `slopuser check`, fix the identified cause, or restore working files from a backup. After a successful check, `exit` continues booting. Remove the parameter before the next boot. Do not leave it in the permanent configuration.
 
-Sources: [account management code](https://github.com/Slopinux/slopinux/tree/22baa53b98cebef6de4372f36e2e04b10abc8808/slopuser), [architecture](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ARCHITECTURE.md), `scripts/tests/login-console-test.py`.
+Sources: [slopuser repository](https://github.com/Slopinux/slopuser/tree/2a7271445fe9826a46db3eb4d3c90a56e4ca44e8), [architecture](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/ARCHITECTURE.md), `scripts/tests/login-console-test.py`.

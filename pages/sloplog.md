@@ -1,7 +1,7 @@
 # System journal
 [[Alias:Journal]]
 
-`sloplogd` receives messages from PID 1, the login program, and applications. `sloplog` reads them through the `/run/slop/logq.sock` socket. Run queries as root inside Slopinux. At the December 28, 2026 snapshot, `sloplogd` and `sloplog` are developed in [their own repositories](https://github.com/Slopinux/sloplogd) and version 0.1.1 is published.
+`sloplogd` receives messages from PID 1, the login program, and applications. `sloplog` reads them through the `/run/slop/logq.sock` socket. Run queries as root inside Slopinux. `sloplogd` and `sloplog` are developed in [their own repositories](contributing#repositories); version 0.1.2 is published in the `core` and `dev` channels.
 
 ## Reading the journal
 
@@ -58,4 +58,4 @@ With four files, two go to each part of the journal. For untrusted entries the a
 
 Keep a copy of a working configuration. After changing it as root, run `slopctl restart logger`, check `slopctl status logger`, and read the new entries. `slopctl reload logger` concerns the service definition, not the contents of `sloplog.conf`.
 
-Sources: [default settings](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/config/slop/sloplog.conf), [sloplogd repository](https://github.com/Slopinux/sloplogd/tree/afaa462b8e4a564599f7d00c9962502a7fb8b5ce), [sloplog repository](https://github.com/Slopinux/sloplog/tree/68f4a17427e7902d899f33ec494e5ce0f10f2367), [architecture](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ARCHITECTURE.md).
+Sources: [default settings](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/config/slop/sloplog.conf), [sloplogd repository](https://github.com/Slopinux/sloplogd/tree/01cb0879929d146d13dd3e876115cf44ea1ef0a0), [sloplog repository](https://github.com/Slopinux/sloplog/tree/dc51170d508416de6991f3deabc5447e9e9180a8), [architecture](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/ARCHITECTURE.md).

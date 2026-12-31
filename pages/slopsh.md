@@ -1,7 +1,7 @@
 # slopsh
 [[Alias:Shell]]
 
-`/bin/slopsh` is Slopinux’s native shell. One parser and evaluator serve `-c`, script files and the interactive prompt. Stage 5 is complete; this guide summarizes language version 1 and its documented limits at the December 28, 2026 snapshot. The shell is also developed in [its own repository](https://github.com/Slopinux/slopsh); version 0.1.1 is published in the `core` and `dev` channels.
+`/bin/slopsh` is Slopinux’s native shell. One parser and evaluator serve `-c`, script files and the interactive prompt. Stage 5 is complete; this guide summarizes language version 1 and its documented limits at the December 31, 2026 snapshot. The shell is developed in [its own repository](https://github.com/Slopinux/slopsh); version 0.1.2 is published in the `core` and `dev` channels.
 
 ## Running slopsh
 
@@ -125,6 +125,6 @@ make slopsh-test
 make slopsh-bench
 ```
 
-`make slopsh-test` is part of `make check`; `make slopsh-bench` is an optional host benchmark for startup, a 1,000-line script, a text pipeline and resident memory. The console test is part of `make run-tests` as `make run-test-slopsh`. To change the shell, work in [its own repository](https://github.com/Slopinux/slopsh) instead; its release process is described in [[contributing]].
+`make slopsh-test` is part of `make check`; `make slopsh-bench` is an optional host benchmark for startup, a 1,000-line script, a text pipeline and resident memory. The console test is part of `make run-tests` as `make run-test-slopsh`. To change the shell, work in [its own repository](https://github.com/Slopinux/slopsh); its release process is described in [[contributing]].
 
-Sources: [slopsh manual](https://github.com/Slopinux/slopsh/blob/e65f2113abb32c7789491793ad01ae48d78127ea/docs/slopsh/README.md) (language version 1, limits and phase reports), [known issues](https://github.com/Slopinux/slopsh/blob/e65f2113abb32c7789491793ad01ae48d78127ea/docs/slopsh/STATUS.md), [roadmap](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ROADMAP.md), [slopsh configuration](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/config/slop/slopsh-root.conf), and the slopsh tests. See also [[scripts]] and [[slopbox]].
+Sources: [slopsh manual](https://github.com/Slopinux/slopsh/blob/7247f422938b9b2bc5cf94018fb1dcaac7bf6fbd/docs/slopsh/README.md) (language version 1, limits and phase reports), [known issues](https://github.com/Slopinux/slopsh/blob/7247f422938b9b2bc5cf94018fb1dcaac7bf6fbd/docs/slopsh/STATUS.md), [roadmap](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/ROADMAP.md), [slopsh configuration](https://github.com/Slopinux/slopsh/blob/7247f422938b9b2bc5cf94018fb1dcaac7bf6fbd/config/slop/slopsh-root.conf), and the slopsh tests. See also [[scripts]] and [[slopbox]].

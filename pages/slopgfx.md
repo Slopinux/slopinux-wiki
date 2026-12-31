@@ -4,7 +4,7 @@
 
 `slopgfx` is the display workstream’s framebuffer tooling and experimental desktop. It writes pixels through the kernel’s fbdev and DRM interfaces without linking a graphics library. It provides image viewing, drawing demos, simple windows and a compositor with a terminal.
 
-At the December 28, 2026 snapshot, `slopgfx` is developed in [its own repository](https://github.com/Slopinux/slopgfx) and recorded there as integration-tested. Version 0.1.1 is published in the `core` and `dev` channels. Since the previous snapshot the desktop has gained a taskbar and Apps menu, text fields, a file browser, a notes editor, a clipboard, a wallpaper and an optional login. The image tools now read PNG and BMP.
+At the December 31, 2026 snapshot, `slopgfx` is developed in [its own repository](https://github.com/Slopinux/slopgfx) and recorded there as integration-tested. Version 0.1.2 is published in the `core` and `dev` channels. The desktop has a taskbar and Apps menu, text fields, a file browser, a notes editor, a clipboard, a wallpaper and an optional login. The image tools read PNG, BMP and PPM.
 
 Two images include `slopgfx`: the dedicated `gfx-initramfs` and the [[live|Live ISO]]. The default images, the installer and the installed disk do not. This is an experimental, single-display desktop, not a replacement for the text console.
 
@@ -113,14 +113,14 @@ Limits remain: one active CRTC matching fbdev, no vsync on the default fbdev pat
 
 ## Compatibility labs
 
-These are separate Linux-host experiments, not guest services or a general Linux application layer:
+These are separate Linux-host experiments in the `slopgfx` repository, not guest services or a general Linux application layer:
 
 - `make slopgfx-test-run` exercises the private client protocol and compositor inside the host test suite.
 - `make gfx-wayland-test` runs a separate Linux Wayland client (host `libwayland-client`, `wayland-scanner` and stable `xdg-shell.xml`) against a narrow generated protocol subset: one surface, a reusable 4 MiB memfd pool, full damage, one callback and pointer input.
 - `make gfx-x11-test` runs a separate Linux XCB client against a narrow request subset with one window, GC, 32-bit ZPixmap PutImage, Expose and WM_DELETE_WINDOW. Each peer has its own ID space; the normal suite kills a bridge and confirms a new one works on the same native desktop.
 - The local companion prototype sends a first full frame, then only bounded damaged rectangles and a local click over a private stream. A third identical client commit receives no extra rectangle or click. There is no guest Wayland/X11 socket, remote transport, toolkit support or shared-memory handle export.
 
-These host labs need optional host libraries and are not part of the default website build or QEMU boot. See the [upstream compatibility section](https://github.com/Slopinux/slopgfx/blob/c56d8e868b0d9f5355cecaa74df0ec1de2ca2afb/docs/slopgfx/README.md#linux-compatibility-lab) for the exact accepted requests and limits.
+These host labs need optional host libraries and are not part of the default website build or QEMU boot. See the [upstream compatibility section](https://github.com/Slopinux/slopgfx/blob/71814503708a3e5350490b6cab425390d4de2bba/docs/slopgfx/README.md#linux-compatibility-lab) for the exact accepted requests and limits.
 
 ## Walkthrough and troubleshooting
 
@@ -137,8 +137,8 @@ If `/dev/fb0` is missing, check `slopctl status modules-gpu` and `dmesg` in the 
 
 ## Tests and limits
 
-`make slopgfx-test-run` (in `make check`, normal and UBSan builds) covers colour packing, fills, rectangles, lines, image decoding, blitting, the font table, text metrics and rendering, the hold clock, terminal and Bars behaviour, alternating scanouts, script grants, deterministic display lifetimes, resize tokens, damage and window restore. `make run-test-gfx` (in `make run-tests`) boots the graphics image and uses QMP screenshots and input to check rendering, VGA/VT restoration, desktop interaction, resizing and maximise, close and timeout recovery, Ctrl-Z, Counter controls, slopsh automation and revocation, Bars, the PTY terminal, graphical login, both benchmarks and KMS fallback and teardown.
+In the `slopgfx` repository, `make slopgfx-test-run` (in `make check`, normal and UBSan builds) covers colour packing, fills, rectangles, lines, image decoding, blitting, the font table, text metrics and rendering, the hold clock, terminal and Bars behaviour, alternating scanouts, script grants, deterministic display lifetimes, resize tokens, damage and window restore. In the main repository, `make run-test-gfx` (in `make run-tests`) boots the graphics image and uses QMP screenshots and input to check rendering, VGA/VT restoration, desktop interaction, resizing and maximise, close and timeout recovery, Ctrl-Z, Counter controls, slopsh automation and revocation, Bars, the PTY terminal, graphical login, both benchmarks and KMS fallback and teardown.
 
-Upstream records these remaining limits: six windows, a single active CRTC matching fbdev, XRGB8888 only, a small set of glyphs of one cell each, trusted scripts, root-only `/dev/fb0`, no public application protocol, and text mode is not restored if the supervisor is killed. See [upstream status](https://github.com/Slopinux/slopgfx/blob/c56d8e868b0d9f5355cecaa74df0ec1de2ca2afb/docs/slopgfx/STATUS.md) and [display workstream gates](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ROADMAP.md#delivery-gates).
+Upstream records these remaining limits: six windows, a single active CRTC matching fbdev, XRGB8888 only, a small set of glyphs of one cell each, trusted scripts, root-only `/dev/fb0`, no public application protocol, and text mode is not restored if the supervisor is killed. See [upstream status](https://github.com/Slopinux/slopgfx/blob/71814503708a3e5350490b6cab425390d4de2bba/docs/slopgfx/STATUS.md) and [display workstream gates](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/ROADMAP.md#delivery-gates).
 
-Sources: [slopgfx manual](https://github.com/Slopinux/slopgfx/blob/c56d8e868b0d9f5355cecaa74df0ec1de2ca2afb/docs/slopgfx/README.md), [slopgfx status](https://github.com/Slopinux/slopgfx/blob/c56d8e868b0d9f5355cecaa74df0ec1de2ca2afb/docs/slopgfx/STATUS.md), [graphics service configuration](https://github.com/Slopinux/slopinux/tree/22baa53b98cebef6de4372f36e2e04b10abc8808/config/slop/services-gfx/), and [Live configuration](https://github.com/Slopinux/slopinux/tree/22baa53b98cebef6de4372f36e2e04b10abc8808/config/slop/live/).
+Sources: [slopgfx manual](https://github.com/Slopinux/slopgfx/blob/71814503708a3e5350490b6cab425390d4de2bba/docs/slopgfx/README.md), [slopgfx status](https://github.com/Slopinux/slopgfx/blob/71814503708a3e5350490b6cab425390d4de2bba/docs/slopgfx/STATUS.md), [graphics service configuration](https://github.com/Slopinux/slopinux/tree/f672113e8cc1badd79f61d78aa80b19c1a06cee9/config/slop/services-gfx/), and [Live configuration](https://github.com/Slopinux/slopinux/tree/f672113e8cc1badd79f61d78aa80b19c1a06cee9/config/slop/live/).

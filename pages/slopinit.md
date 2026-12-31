@@ -3,7 +3,7 @@
 
 slopinit is the PID 1 process. It mounts filesystems needed for boot, reads service definitions, starts services in dependency order, and supervises their processes. Use `slopctl` for control.
 
-At the December 28, 2026 snapshot, `slopinit` and `slopctl` are developed in [their own repositories](https://github.com/Slopinux/slopinit) and version 0.1.1 is published. The owner’s rule forbids heap allocation in PID 1, but slopinit still allocates while forwarding journal entries, setting up the default environment and loading units; removing that is open work. See [[architecture#services-and-logs|services and logs]].
+`slopinit` and `slopctl` are developed in [their own repositories](contributing#repositories); version 0.1.2 is published in the `core` and `dev` channels. The owner’s rule forbids heap allocation in PID 1, but slopinit still allocates while forwarding journal entries, setting up the default environment and loading units; removing that is open work. See [[architecture#services-and-logs|services and logs]].
 
 [[#service-state]] · [[#custom-service]] · [[#definition-format]] · [[#dependencies]] · [[#reloading]]
 
@@ -108,4 +108,4 @@ A full `slopctl reload` discovers new units, starts newly enabled ones, stops re
 
 > Before changing `shell` or `getty`, make sure you have a second console. Restarting the unit you are working in may terminate your session. In RAM images, all definition changes disappear when the machine is powered off.
 
-Sources: [slopinit repository](https://github.com/Slopinux/slopinit/tree/5243c17d84373467a82b4805b14a711810fcefd5), [slopctl repository](https://github.com/Slopinux/slopctl/tree/275db1df2667ad8265c51499df0263b37131c925), [service architecture](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ARCHITECTURE.md), [development services](https://github.com/Slopinux/slopinux/tree/22baa53b98cebef6de4372f36e2e04b10abc8808/config/slop/services-run/).
+Sources: [slopinit repository](https://github.com/Slopinux/slopinit/tree/5eb35f2f74e8b658120e241401d286ff33332fcf), [slopctl repository](https://github.com/Slopinux/slopctl/tree/688943fb8053eadfe8bb718e4113d03a105345c6), [service architecture](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/ARCHITECTURE.md), [development services](https://github.com/Slopinux/slopinux/tree/f672113e8cc1badd79f61d78aa80b19c1a06cee9/config/slop/services-run/).

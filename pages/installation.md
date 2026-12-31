@@ -121,4 +121,4 @@ Define the function from [[#starting-the-installer]] and run `boot` alone. Do no
 | Installer reappears after installation | Run `boot` without ISO parameters |
 | Kernel waits for `PARTUUID=…-02` | The disk is at a controller that the kernel does not know, see [[hardware]] |
 
-Sources: [installer](https://github.com/Slopinux/slopinstall), [first-boot configurator](https://github.com/Slopinux/slopsetup), [image creation](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/scripts/stage10.py), [media targets](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/Makefile). See also [[slopuser|accounts]] and [[testing|installer tests]].
+Sources: [installer](https://github.com/Slopinux/slopinstall), [first-boot configurator](https://github.com/Slopinux/slopsetup), [image creation](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/scripts/stage10.py), [media targets](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/Makefile). See also [[slopuser|accounts]] and [[testing|installer tests]].

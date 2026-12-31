@@ -33,4 +33,4 @@ The `Packages` field counts the packages that are installed in the system scope 
 
 To determine what is installed in a particular [[spam#scope-and-profile|profile]], use `spam list` and `spam list --system`. For a bug report, `slopfetch --no-logo --no-color` is usually enough; remove user- and machine-identifying data before sharing it.
 
-Sources: [slopfetch repository](https://github.com/Slopinux/slopfetch/tree/655633b631b61b5f01b66ba6d5ba2f0ca364ea3b), [slopfetch fields and limits](https://github.com/Slopinux/slopfetch/blob/655633b631b61b5f01b66ba6d5ba2f0ca364ea3b/docs/slopfetch/README.md). Version 0.1.5 is in the channels `dev` and `extra`, not in `core`.
+Sources: [slopfetch repository](https://github.com/Slopinux/slopfetch/tree/08b8d5dc9726eac5e8e19c6e26466cf6c388667b), [slopfetch fields and limits](https://github.com/Slopinux/slopfetch/blob/08b8d5dc9726eac5e8e19c6e26466cf6c388667b/docs/slopfetch/README.md). Version 0.1.6 is in the channels `dev` and `extra`, not in `core`.
