@@ -62,7 +62,7 @@ route add default via 10.0.2.2 dev eth0
 nameserver 10.0.2.3
 ```
 
-`slopnet up` reads all files, enables `lo` and selected interfaces, adds addresses and routes, and writes configured DNS servers. On success it prints nothing. Reapplying the same configuration is allowed. Addresses that an earlier configuration has set and no file names any more are removed, and so is a default route that does not fit the file. What you added with `slopnet addr add` stays.
+`slopnet up` reads all files, enables `lo` and selected interfaces, adds addresses and routes, and writes configured DNS servers. On success it prints nothing. Reapplying the same configuration is allowed. Addresses that an earlier configuration has set and no file names any more are removed, and so is a default route that does not fit the file. `slopnet up` does not remove what you added with `slopnet addr add`. But when the first IPv4 address of a subnet goes, Linux also removes the later ones of the same subnet. So look at `slopnet addr show eth0` after a change, and add such an address again.
 
 ### Changing between DHCP and a fixed address
 
