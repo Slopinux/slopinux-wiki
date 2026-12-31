@@ -14,7 +14,7 @@ The shortest path to a shell is `make run` from the Slopinux directory on the ho
 | `make run-gfx` | Host terminal first | Shell controlling [[slopgfx|graphics]] in the QEMU window |
 | `make run-test` | Host terminal | Short boot test with `slophello` |
 
-`make run-slophello` runs a minimal test program. After `Slopinux slophello: boot ok`, the machine powers off. This helps distinguish a kernel boot problem from a service problem. `make run-test-slopinit` runs the service self-test, and `make run-tests` runs all 48 QEMU suites described in [[testing]].
+`make run-slophello` runs a minimal test program. After `Slopinux slophello: boot ok`, the machine powers off. This helps distinguish a kernel boot problem from a service problem. `make run-test-slopinit` runs the service self-test, and `make run-tests` runs the QEMU suites described in [[testing]].
 
 ## First session
 
@@ -42,7 +42,7 @@ Both exited services are one-shot tasks. Check `slopctl status network`: on succ
 
 Check `ls /bin`. In `make run`, available tools include [[slopbox]], `slopctl`, `sloplog`, and `slopnet`. To use `spam` or `slopuser`, choose [[live|Live]] or a [[installation|disk image]]. `slopfetch` is a package. Building an additional program into `build/bin/` on the host does not copy it into the guest automatically.
 
-Every `make run` session starts from the archive `build/run-initramfs.cpio`. Files created in the guest disappear after shutdown, even if you write them in `/etc` or `/home`. The console log remains on the host in `build/logs/`. Avoid entering secrets during experiments. The plain `slopsh-initramfs.cpio` stays kernel-independent for image checks and reproducibility; the default `make run` development image includes slopnet and requires the selected kernel’s matching drivers.
+Every `make run` session starts from the archive `build/run-initramfs.cpio`. Files created in the guest disappear after shutdown, even if you write them in `/etc` or `/home`. The console log remains on the host in `build/logs/`. Avoid entering secrets during experiments. The plain `slopsh-initramfs.cpio` stays kernel-independent for image checks and reproducibility; the default `make run` development image includes slopnet and requires the drivers of the kernel, which are built into the default one.
 
 ## VGA and graphics images
 
@@ -64,4 +64,4 @@ On the root console, type `slopctl poweroff`. Wait for `slopinit: powering off` 
 
 `exit` or `Ctrl-D` on an empty line closes only the shell. The `shell` unit has `restart = always`, so the prompt returns after a moment. The emergency sequence `Ctrl-A`, then `X` terminates QEMU in `-nographic` mode. With a writable disk attached, interrupting the machine risks data loss.
 
-Sources: `Makefile` (`run` target), [run-qemu.sh](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/scripts/run-qemu.sh), [initramfs creation](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/scripts/make-slopinit-initramfs.sh), [development image services](https://github.com/Slopinux/slopinux/tree/22baa53b98cebef6de4372f36e2e04b10abc8808/config/slop/services-run/available).
+Sources: `Makefile` (`run` target), [run-qemu.sh](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/scripts/run-qemu.sh), [initramfs creation](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/scripts/make-slopinit-initramfs.sh), [development image services](https://github.com/Slopinux/slopinux/tree/f672113e8cc1badd79f61d78aa80b19c1a06cee9/config/slop/services-run/available).

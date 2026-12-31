@@ -102,4 +102,4 @@ If a program does not exist, the shell says `command not found` and gives status
 
 Use `$(...)` instead of backticks. A compound simple command may contain at most 256 words and redirections. Pass larger data sets through program input.
 
-Sources: [slopsh syntax](https://github.com/Slopinux/slopsh/blob/e65f2113abb32c7789491793ad01ae48d78127ea/docs/slopsh/README.md) (Syntax and execution, Shell options, Deviations from POSIX), [test script](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/tests/slopsh/posix.sl). See [[slopsh#limits-and-gaps|slopsh limits]] for the full list of unsupported features.
+Sources: [slopsh syntax](https://github.com/Slopinux/slopsh/blob/7247f422938b9b2bc5cf94018fb1dcaac7bf6fbd/docs/slopsh/README.md) (Syntax and execution, Shell options, Deviations from POSIX), [test script](https://github.com/Slopinux/slopsh/blob/7247f422938b9b2bc5cf94018fb1dcaac7bf6fbd/tests/slopsh/posix.sl). See [[slopsh#limits-and-gaps|slopsh limits]] for the full list of unsupported features.

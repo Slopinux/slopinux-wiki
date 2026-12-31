@@ -1,9 +1,9 @@
 # Testing
 [[Alias:Tests]]
 
-Use the host checks for fast feedback and the QEMU suites to exercise actual boot and guest behavior. Run these commands from the main repository’s root as an ordinary user; each component’s own repository has the same `make check` and `make run-tests` for its own suites.
+Use the host checks for fast feedback and the QEMU suites to exercise actual boot and guest behavior. Run them as an ordinary user. Each component’s own repository has its suites, and the main repository has those of the images, the SDK and the whole system. Both have the same two commands.
 
-At the December 28, 2026 [22baa53b snapshot](https://github.com/Slopinux/slopinux/commit/22baa53b98cebef6de4372f36e2e04b10abc8808), `make run-tests` lists 48 QEMU suite targets. It runs 36 suites first, then 12 that boot the programs as compiled by `slopcc`.
+At the December 31, 2026 [f672113e snapshot](https://github.com/Slopinux/slopinux/commit/f672113e8cc1badd79f61d78aa80b19c1a06cee9), `make run-tests` in the main repository runs 17 QEMU suites of images made from the released programs. Then it runs 17 that need the sources: UBSan builds, the SDK, `slophello`, and 12 with the programs as compiled by `slopcc`.
 
 ## Run the suites
 
@@ -12,13 +12,13 @@ make check
 make run-tests
 ```
 
-`make check` covers host unit and error-path tests, GCC static analysis, Rust Clippy, ELF and initramfs checks, generated-input fuzzing, UBSan trap builds, allocator checks, decisions/object-dependency checks and reproducibility. Run it as an ordinary account with at least one supplementary group (required by the `passwd` ownership tests). Root `make check` is only for the project’s throwaway CI container; never run it as root on a developer host.
+`make check` in the main repository tests the images, the tools, the SDK and the component repositories, with static analysis, Clippy, the ELF audit, UBSan trap builds and reproducibility. `make check-components` runs the components’ own host suites on the pinned sources. Run them as an ordinary account with at least one supplementary group (required by the `passwd` ownership tests). Root `make check` is only for the project’s throwaway CI container; never run it as root on a developer host.
 
-`make run-tests` includes slophello, libc and UBSan, six slopinit suites, the interactive shell, VGA, `slopbox` find-race, `slopgfx` graphics, console login, static and DHCP networking, Stage 6 ext4 persistence, crash recovery and installed packages, account recovery, the SDK, Rust, eight SPAM suites, UBSan system images and compiler tests. `make run-test` is a short boot test using `slophello`. `make run-tests-media` boots the disk, installer and Live through OVMF firmware and SlopBoot; [[building#media]] lists the extra tools it needs.
+`make run-tests` there includes five slopinit suites, the interactive shell, VGA, graphics, console login, Stage 6 ext4 persistence, crash recovery and installed packages, and account recovery. The suites of the C library, the network, SPAM and the compiler are in their repositories. `make run-test` is a short boot test using `slophello`. `make run-tests-media` boots the disk, installer and Live through OVMF firmware and SlopBoot; [[building#media]] lists the extra tools it needs.
 
-CI on `main` runs five jobs: `make check` as an ordinary user and as root in a throwaway container, `make run-tests`, `make run-tests-media`, and `make slopcc-components-test`, which repeats the components’ host suites on programs built by the pinned `slopcc`. All five passed in the [last completed run](https://github.com/Slopinux/slopinux/actions/runs/52207772163), at 18a25523 on December 28. The [run for this snapshot](https://github.com/Slopinux/slopinux/actions/runs/52289416972) was pending when checked.
+CI on `main` runs `make check` as an ordinary user and as root in a throwaway container, `make check-components` as root, `make run-tests`, `make run-tests-media`, and `make slopcc-components-test`, which repeats the components’ host suites on programs built by the pinned `slopcc`. All passed in the [last completed run](https://github.com/Slopinux/slopinux/actions/runs/52959405780), at dc63d5b2 on December 31; the snapshot adds only a document to it.
 
-A component’s repository runs its own suites against a pinned SDK, which brings the C library, the build rules, the ELF audit and a small test image. The compiler’s own suites, including self-hosting, run in the [`slopcc`](https://github.com/Slopinux/slopcc) repository. Suites that need several components stay in the main repository. In every component repository with CI, the latest run on `main` had passed when checked on December 28. One open report concerns [two `sloplibc` tests that fail on a busy computer](https://github.com/Slopinux/slopinux/issues/594).
+A component’s repository runs its own suites against a pinned SDK, which brings the C library, the build rules, the ELF audit and a small test image. The compiler’s own suites, including self-hosting, run in the [`slopcc`](https://github.com/Slopinux/slopcc) repository. Suites that need several components stay in the main repository. In every component repository with CI, the latest run on `main` had passed when checked on December 31.
 
 Recent suites add coverage for TLS primitives and the TLS 1.3 client (vectors, RFC 8448 trace replays, OpenSSL loopback, X.509 path/host-name/anchor fuzzing), signed local/HTTP/HTTPS repositories, publishing and removing packages, the build sandbox/recipes/build dependencies, history/rollback fault matrices, lock/export/import, doctor, completion, source-archive extraction, `slopgfx` host/guest behaviour, images built from installed packages and from lock files, and the media’s installation and boot paths. SPAM’s real CLI and installed ELF programs run as an ordinary guest user, and system-scope cases run as root. Reports in `build/reports/` identify the booted kernel and toolchain.
 
@@ -26,20 +26,22 @@ Optional Rust host target tests (`make run-test-rust-std`, `make rust-native-pac
 
 ## Choosing a suite
 
+Run these in the repository of the component. Those of the last column with “(images)” are in the main repository, because they boot several components together.
+
 | Change | Host test | QEMU run |
 |---|---|---|
 | C library | `make libc-test-run` | `make run-test-libc` |
-| Service startup | `make slopinit-test-run` | `make run-test-slopinit` |
-| Journal | `make sloplog-test` | `make run-test-stage6-system` |
-| Tools | `make slopbox-test` | `make run-test-slopinit` |
-| Shell | `make slopsh-test` | `make run-test-slopsh` |
-| Users | `make slopuser-test-run` | `make run-test-login` |
-| Graphics | `make slopgfx-test-run` | `make run-test-gfx` |
+| Service startup | `make slopinit-test-run` | `make run-tests`, `make run-test-slopinit` (images) |
+| Journal | `make check` in `sloplogd` and `sloplog` | `make run-tests`, `make run-test-stage6-system` (images) |
+| Tools | `make slopbox-test` | `make run-tests`, `make run-test-slopinit` (images) |
+| Shell | `make slopsh-test` | `make run-tests`, `make run-test-slopsh` (images) |
+| Users | `make slopuser-test-run` | `make run-tests`, `make run-test-login` (images) |
+| Graphics | `make slopgfx-test-run` | `make run-tests`, `make run-test-gfx` (images) |
 | Network | `make slopnet-test` | `make run-test-slopnet`, `make run-test-slopnet-dhcp` |
-| Compiler | `make slopcc-cc-test` | `make run-test-slopcc-package` |
-| UEFI media | `make stage10-test` | `make run-test-live`, `make run-test-stage10` |
+| Compiler | `make slopcc-cc-test` | `make run-tests`, `make run-test-slopcc-package` (images) |
+| UEFI media | `make stage10-test` | `make run-test-live`, `make run-test-stage10` (images) |
 
-`make slopsh-test` is part of `make check`; `make slopsh-bench` is an optional benchmark. For separate Live and installer targets, prepare [[building#slopboot|SlopBoot]] and OVMF firmware. `make run-test-spam-core` checks the SPAM client and running an installed program as a regular user.
+`make slopsh-test` is part of `make check`; `make slopsh-bench` is an optional benchmark. In the main repository both run on the pinned sources. For separate Live and installer targets, prepare [[building#slopboot|SlopBoot]] and OVMF firmware. In the `spam` repository, `make run-test-spam-core` checks the SPAM client and running an installed program as a regular user.
 
 ## Reproducing a result
 
@@ -86,4 +88,4 @@ Look for the path printed after `report:` or `log:`. With the default `BUILD`, c
 
 UBSan variants use a trap instruction without linking an external diagnostics library. `SIGILL` may result from detecting undefined behavior. Keep the exact version of the binary under test and the instruction address. In the output of `objdump -d FILE`, look up that address and the preceding instructions. Not every `SIGILL` comes from UBSan.
 
-Sources: [upstream test matrix and quality gates](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/TESTING.md), [recorded test results and exclusions](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/STATUS.md), [CI workflow](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/.github/workflows/ci.yml), files `docs/*/TESTING.md`, [Makefile](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/Makefile).
+Sources: [upstream test matrix and quality gates](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/TESTING.md), [recorded test results and exclusions](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/docs/STATUS.md), [CI workflow](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/.github/workflows/ci.yml), files `docs/*/TESTING.md`, [Makefile](https://github.com/Slopinux/slopinux/blob/f672113e8cc1badd79f61d78aa80b19c1a06cee9/Makefile).
