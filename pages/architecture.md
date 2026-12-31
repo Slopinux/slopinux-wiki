@@ -16,9 +16,9 @@ Startup code receives the process arguments, environment and auxiliary vector fr
 |---|---|
 | [[running|make run]] | QEMU passes `run-initramfs.cpio` to the kernel. The kernel unpacks the archive and runs `/init` |
 | [[live|Live]] | OVMF runs `EFI/BOOT/BOOTX64.EFI`. SlopBoot loads the kernel and compressed initramfs. `/init` starts Live services |
-| [[installation|Installer]] | SlopBoot loads the kernel and an initramfs with the installer, the packages and a template of the disk. `slopinstall` runs as PID 1 |
-| First disk boot | The kernel mounts the second partition as ext4. `/init` prepares accounts, replaces itself with `slopinit`, and executes it |
-| Subsequent disk boots | `/init` is already `slopinit`. The `getty` service claims the serial console |
+| [[installation|Installer]] | SlopBoot loads the kernel and an initramfs with the installer, the packages and a template of the disk. `/init` is `slopinit`. Its two services ask on the screen and on the serial console, and `slopinstall` runs on the one where Enter is pressed first |
+| First disk boot | The kernel mounts the second partition as ext4. `/init` is a script that asks on both consoles and starts `slopsetup`. This creates the accounts, puts `slopinit` in the place of `/init`, and executes it |
+| Subsequent disk boots | `/init` is `slopinit`. Two `getty` services offer the login on the screen and on the serial console |
 
 The EFI partition contains, among other things, `/vmlinuz` and `/slopboot.conf`. The kernel parameters of a disk name the second partition by its ID, so it does not matter on which controller the disk is: `root=PARTUUID=XXXXXXXX-02 rw rootfstype=ext4 rootwait init=/init`. Before `/lib` can be accessed, the kernel must be able to read the disk and mount ext4.
 
@@ -27,14 +27,14 @@ The Stage 6 test image is separate from the UEFI installer layout: `make stage6-
 ## Boot flow
 
 - QEMU loads the selected Linux kernel and the project’s initramfs.
-- The kernel starts `/init`, which is [[slopinit]] in the current images.
+- The kernel starts `/init`, which is [[slopinit]] in all images but a newly installed disk.
 - PID 1 sets up its console and environment, mounts `/proc`, `/sys`, `/dev`, `/run` and `/tmp`, and starts enabled services in `after`/`requires` order.
 - For the shell image, a `console = interactive` unit gives [[slopsh]] the console’s terminal as its stdin, stdout, stderr and controlling terminal. A unit may name an explicit `tty = ttyN|ttySN` console.
 - PID 1 reaps children and orphans, handles signals, forwards service output to the journal daemon and coordinates shutdown or reboot. The kernel command-line word `slop.rescue` starts a root slopsh for account-database repair before normal units load.
 
 `make run` and its alias `make run-slopsh` boot the journal, network drivers and static network configuration before an interactive root shell. `make run-test-slopinit` runs the service self-test. `make run-vga` shows the kernel’s VGA text console on `tty1`; `make run-vga-login` places `getty`/`login` on serial and VGA. The Stage 6 root boots from a writable ext4 disk on virtio and provides `getty`/`login`, account tools and a per-user service. `slophello` remains a first-boot regression fixture.
 
-The Stage 10 media boot through UEFI instead: firmware starts SlopBoot from a FAT32 partition, and SlopBoot loads the kernel and, for both ISOs, the initramfs. The Live initramfs runs slopinit with a session in RAM. The installer’s `/init` is `slopinstall`, which writes the layout of the disk with `slopdisk` and installs the packages with [[spam]]. On that disk `slopsetup` runs once as `/init`, creates the first account and then puts slopinit in its place. See [[building#media|the media targets]].
+The Stage 10 media boot through UEFI instead: firmware starts SlopBoot from a FAT32 partition, and SlopBoot loads the kernel and, for both ISOs, the initramfs. Both run slopinit as PID 1: Live starts a session in RAM, and the installer starts `/etc/slop/install` on both consoles. The console where Enter is pressed first goes on as `slopinstall`, a [[slopsh]] script that writes the layout of the disk with `slopdisk` and installs the packages with [[spam]]. The first boot of that disk creates the accounts with `slopsetup`, which then puts slopinit in the place of `/init`. See [[building#media|the media targets]].
 
 ## Directory layout
 
