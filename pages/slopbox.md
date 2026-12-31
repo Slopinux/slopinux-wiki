@@ -65,6 +65,16 @@ printf 'cat\ndog\ncat\n' | sort | uniq -c
 
 `df -h / /tmp` shows filesystem usage for the given paths. The name column displays the path passed to the command. To determine actual mount points, use `cat /proc/mounts`. `mount` expects a source and target; it does not list mounts or read `fstab`.
 
+## Clock, disk and screen
+
+| Task | Example |
+|---|---|
+| Set the clock, as `root` and in UTC. Without `-u` the time is local time | `date -u -s "2027-01-15 18:30:00"` |
+| Write everything to the disk now, for example before a USB stick is pulled out | `sync` |
+| Empty the screen, also after a binary file has upset it | `clear` |
+
+A system that was installed before these commands existed has no names for them in `/bin`. Use `slopbox sync` and `slopbox clear` there.
+
 ## Binary data
 
 ```sh

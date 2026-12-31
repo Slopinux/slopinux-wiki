@@ -6,11 +6,11 @@
 
 ## Current state
 
-As of December 28, 2026, all 14 compiler changes are merged and the compiler is developed in [its own repository](https://github.com/Slopinux/slopcc). Version 0.1.2 was released from there on December 27. Upstream rates the compiler unit-tested. Owner acceptance remains open for UBSan instrumentation, optimisation, self-hosting and package delivery (14k–14n).
+As of December 28, 2026, all 14 compiler changes are merged and the compiler is developed in [its own repository](https://github.com/Slopinux/slopcc). Version 0.1.3 is in the channels `core` and `dev`. Upstream rates the compiler unit-tested. Owner acceptance remains open for UBSan instrumentation, optimisation, self-hosting and package delivery (14k–14n).
 
 The compiler can rebuild itself. The GCC-built compiler builds a second copy, which then builds a third. The [roadmap](https://github.com/Slopinux/slopinux/blob/22baa53b98cebef6de4372f36e2e04b10abc8808/docs/ROADMAP.md) records byte-identical stage 2 and 3 outputs at both `-O0` and `-O1`. The self-hosting suites run in the compiler’s repository, where the [CI run for a49e9fc1](https://github.com/Slopinux/slopcc/actions/runs/52193831714) passed on December 28.
 
-In QEMU, SPAM uses `slopcc-bootstrap` to compile `slopcc` from source, then builds, installs and runs `slophello` with the new toolchain. The packages are in the `dev` channel of the [[repositories|live test repositories]]. On the day of the 0.1.2 release, an ordinary user in QEMU upgraded to it, went back, and built it from its recipe with the same bytes for the tools, the library and `start.o`. Recipes of the other components build with it.
+In QEMU, SPAM uses `slopcc-bootstrap` to compile `slopcc` from source, then builds, installs and runs `slophello` with the new toolchain. The packages are in the channels `core` and `dev` of the [[repositories|repositories]]. On the day of the 0.1.2 release, an ordinary user in QEMU upgraded to it, went back, and built it from its recipe with the same bytes for the tools, the library and `start.o`. Recipes of the other components build with it.
 
 ## Why an original compiler
 
@@ -43,15 +43,21 @@ The optimiser works on a small three-address IR. Basic folding, dead-code elimin
 
 ## Using slopcc
 
-On Slopinux, with the `dev` [[repositories|channel]] added, install the package and use `cc`:
+On an [[installation|installed system]] with a network, install the package as `root`. It comes from `core`, which the system adds by itself. Then every user has `cc`:
 
 ```sh
+spam update
 spam install slopcc
+```
+
+```sh
 cc hello.c -o hello
 ./hello
 ```
 
-`cc` compiles C and `.S` files and links them with [[sloplibc]]. It accepts `-c`, `-o`, `-I`, `-D`, `-U`, `-O0` and `-O1`, and refuses every other option. In the guest, place files in your working directory; on the host, `build/bin/cc` follows the same rules.
+`cc` compiles C and `.S` files and links them with [[sloplibc]]. It accepts `-c`, `-o`, `-I`, `-D`, `-U`, `-O0`, `-O1`, `-Wall`, `-Wextra`, `-Werror` and `-w`, and refuses every other option.
+
+A warning names a probable mistake, with the file and the line: `if (x = 5)`, a `printf` format that does not fit, or a variable that never got a value. The program is still built. `-Wall` finds more, such as a function without `return`. `-Werror` stops at a warning, and `-w` shows none. In the guest, place files in your working directory; on the host, `build/bin/cc` follows the same rules.
 
 On the **host**, in the main repository directory, build the tools with:
 
@@ -59,7 +65,7 @@ On the **host**, in the main repository directory, build the tools with:
 make slopcc slopas
 ```
 
-The driver is `build/bin/cc`. Using bare `cc` on the host may select the system compiler; in host examples, pass the full relative path `build/bin/cc`. Version 0.1.2 of the `slopcc` package includes the `cc` driver.
+The driver is `build/bin/cc`. Using bare `cc` on the host may select the system compiler; in host examples, pass the full relative path `build/bin/cc`. The package `slopcc` includes the driver `cc`.
 
 ### First program
 

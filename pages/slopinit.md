@@ -29,6 +29,8 @@ The output of `list` includes name, state, autostart information, PID, and descr
 | `slopctl reload` | Re-reads definitions and applies changes |
 | `slopctl poweroff`, `slopctl reboot` | Powers off the system or requests a reboot |
 
+The power button does the same as `slopctl poweroff`, and Ctrl-Alt-Del the same as `slopctl reboot`. After a mistake in a file `slopctl status NAME` says what is wrong, and `slopctl reload` leaves a running service as it is. If no login works because of such mistakes, slopinit starts a login for `root` on each console, so the files can be repaired.
+
 The client connects to `/run/slop/control.sock` (mode `0600`). In a graphical window running as a regular user, permission denial is expected. Check `id`. Do not change socket permissions to bypass the denial.
 
 ## Custom service
@@ -50,6 +52,8 @@ slopctl enable --now test
 slopctl status test
 sloplog -u test -n 5
 ```
+
+If a service does not start, `slopctl start` and `slopctl status` say why: a line `reason=`, for example a program that does not exist, or a line of the file that is wrong. `exit=` is the status with which the program ended. There can be at most 64 service files; with more, `slopctl reload` changes nothing and says so.
 
 The first `reload` registers the definition. `test` may appear with result `unchanged`, because it has no autostart entry yet. After `enable --now`, expect:
 

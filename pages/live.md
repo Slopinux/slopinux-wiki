@@ -32,7 +32,7 @@ The QEMU window shows the SlopBoot menu. Keys work after the window receives foc
 
 ## First commands
 
-On the text console, run `uname -a`, `id`, `ls /bin`, and `slopctl list`. In the graphical terminal, compare the `id` output with that from `tty1`. To return from the desktop to the root console, use `F2` or `Esc`. Shut down with `slopctl poweroff` on the root console.
+On the text console, run `uname -a`, `id`, `ls /bin`, and `slopctl list`. In the graphical terminal, compare the `id` output with that from `tty1`. To return from the desktop to the root console, use `F2` or `Ctrl-Alt-Backspace`. Shut down with `slopctl poweroff` on the root console.
 
 The example starts QEMU without a network card. Live does not configure networking automatically. The presence of `slopnet` in `/bin` does not mean a card driver has been loaded. If you need ready-made NAT and DNS, choose [[running#first-session|make run]].
 

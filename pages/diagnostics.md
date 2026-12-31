@@ -72,7 +72,7 @@ Start with `slopnet check`, then `slopnet route`, `slopnet lookup NAME`, and `sl
 
 ## Lost changes
 
-`make run`, `make run-login`, `make run-gfx`, and Live use RAM. For a disk-based system, check `cat /proc/mounts`: after installation, the expected source of `/` is an ext4 partition on `vda2`. Compare the `file=` path in the QEMU command with the machine's saved location. `/tmp` remains a temporary directory.
+`make run`, `make run-login`, `make run-gfx`, and Live use RAM. For a disk-based system, check `cat /proc/mounts`: after installation, the expected line is `/dev/root / ext4 …`. Compare the `file=` path in the QEMU command with the machine's saved location. `/tmp` remains a temporary directory.
 
 ## Reporting bugs
 

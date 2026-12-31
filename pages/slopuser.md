@@ -48,6 +48,8 @@ The form `slopuser add alice 1100 1100` explicitly selects both IDs. Before assi
 
 Locking login does not end existing sessions. After changing account data, the user should log in again. For services with `user = alice`, also check [[slopinit#reloading|reload definitions]], because PID 1 reads identity when loading a service.
 
+A regular user can have at most 256 processes in all sessions together. `root` has no such limit.
+
 When a regular user changes a password, `passwd` limits attempts to enter the old password. After five failures, a pause begins: 30 s, then 60 s, 2 min, 4 min, up to 5 min on further failures. The counter resets, among other cases, after 15 minutes without errors. This mechanism does not apply to root or console login.
 
 ## Login incorrect

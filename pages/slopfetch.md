@@ -1,6 +1,6 @@
 # slopfetch
 
-`slopfetch` displays information about the running system using files, environment variables, and kernel calls. It is available in [[live|Live]] and on the [[installation|disk image]], among others.
+`slopfetch` displays information about the running system using files, environment variables, and kernel calls. It is in no image: install it from the [[repositories|channel]] `dev`.
 
 ## Usage
 
@@ -16,7 +16,7 @@ slopfetch --version
 
 | Field | Source and meaning |
 |---|---|
-| `OS` | `PRETTY_NAME` or `NAME` in `/etc/os-release` or `/usr/lib/os-release`; a fallback name otherwise |
+| `OS` | `PRETTY_NAME` or `NAME` in `/etc/os-release` or `/usr/lib/os-release`; a fallback name otherwise, as in Slopinux itself, which has neither file |
 | `Host`, `Kernel` | Machine name and running kernel release from `uname` |
 | `Uptime` | Time since boot from `/proc/uptime` |
 | `Memory` | `MemTotal` and `MemAvailable` from `/proc/meminfo`, or `MemFree` |
@@ -29,8 +29,8 @@ slopfetch --version
 
 ## Why the package count differs from spam list
 
-The `Packages` field counts objects with names matching SHA-256 sums in `/var/lib/spam/store`, or in `$HOME/.local/share/spam/store` when there is no system store. The store may contain multiple versions and dependencies used only at build time. Removing a program from a profile does not automatically remove its object.
+The `Packages` field counts the packages that are installed in the system scope and in your own, so it is the sum of two lists. Up to version 0.1.4 it counted everything in the store, also old versions.
 
 To determine what is installed in a particular [[spam#scope-and-profile|profile]], use `spam list` and `spam list --system`. For a bug report, `slopfetch --no-logo --no-color` is usually enough; remove user- and machine-identifying data before sharing it.
 
-Sources: [slopfetch repository](https://github.com/Slopinux/slopfetch/tree/655633b631b61b5f01b66ba6d5ba2f0ca364ea3b), [slopfetch fields and limits](https://github.com/Slopinux/slopfetch/blob/655633b631b61b5f01b66ba6d5ba2f0ca364ea3b/docs/slopfetch/README.md). Version 0.1.3 is published in the `core` and `dev` channels.
+Sources: [slopfetch repository](https://github.com/Slopinux/slopfetch/tree/655633b631b61b5f01b66ba6d5ba2f0ca364ea3b), [slopfetch fields and limits](https://github.com/Slopinux/slopfetch/blob/655633b631b61b5f01b66ba6d5ba2f0ca364ea3b/docs/slopfetch/README.md). Version 0.1.5 is in the channels `dev` and `extra`, not in `core`.

@@ -46,6 +46,8 @@ done
 | `Ctrl-A`, `Ctrl-E` | Start or end of the current line |
 | `Ctrl-B`, `Ctrl-F` | Character left or right |
 | `Ctrl-U`, `Ctrl-K` | Delete text to the start or end of the line |
+| `Ctrl-W` | Delete the word before the cursor |
+| `Ctrl-L` | Clear the screen |
 | `Ctrl-P`, `Ctrl-N` | Previous or next history entry |
 | `Ctrl-R` | Search history; press again to move to an older match |
 | `Tab` | Complete a command or path |

@@ -35,7 +35,7 @@ The expected status is `2`. Check `$?` immediately, because the next command cha
 - `$0` is the script name, `$1` is the first argument, `$#` is the argument count, and `"$@"` expands to all arguments while preserving their boundaries.
 - `${1:-value}` selects the default value for an unset or empty parameter.
 - Single quotes preserve literal text. Double quotes allow variables and `$(command)` to expand.
-- slopsh does not split the result of `$x` on `IFS` and does not treat a glob character coming from a variable as a filename pattern. A pattern written directly, such as `/bin/slop*`, is expanded. Use `find ... -name '*.conf'` so that the program `find` receives the pattern.
+- slopsh does not split the result of `$x` into words and does not treat a glob character coming from a variable as a filename pattern. A pattern written directly, such as `/bin/slop*`, is expanded. Use `find ... -name '*.conf'` so that the program `find` receives the pattern.
 
 With `-c`, the first argument after the command text sets `$0`. The example prints `test: two words`:
 
@@ -65,6 +65,16 @@ wc -l < /tmp/list
 ls /bin /no-such > /tmp/combined 2>&1
 ```
 
+To read a file line by line and keep the blanks at the start and end of each line:
+
+```sh
+while IFS= read -r line; do
+    printf '[%s]\n' "$line"
+done < /tmp/list
+```
+
+This is the only use of `IFS`. Every other one, such as `IFS=,`, ends the script with an error, because slopsh does not split words.
+
 `>` replaces file contents, while `>>` appends. `2>&1` copies the current standard output destination, so order matters. If `2>&1` appears before `> /tmp/combined`, errors still go to the previous output. The shell supports descriptors 0 through 9.
 
 ## Functions and loops
@@ -85,6 +95,8 @@ done
 `local` limits a value's lifetime to the function invocation. Use `return` to end a function and `exit` to end the script. To run a task in the background and collect its result, use `sleep 1 &`, then `pid=$!` and `wait "$pid"`.
 
 ## Diagnostics
+
+If a program does not exist, the shell says `command not found` and gives status 127. If it exists but cannot be started, the status is 126.
 
 `slopsh -x FILE` writes executed commands to `stderr`, including expanded arguments. Do not enable tracing for sensitive data. `set -u` catches unset variables. `set -e` stops the script after an unhandled error, with exceptions including conditions in `if` and `while`. Before enabling it, check which statuses are expected in that script.
 

@@ -4,6 +4,9 @@ index Home
 building Building
 running QEMU
 installation Installation
+first-day First day
+hardware Computers
+repair Repair
 live Slopinux Live
 diagnostics Diagnostics
 

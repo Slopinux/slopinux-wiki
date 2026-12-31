@@ -2,15 +2,15 @@
 
 A repository provides metadata, archives, and optionally build recipes. This article covers the [[spam]] client. Use the same account and [[spam#scope-and-profile|scope]] throughout the procedure.
 
-At the December 28, 2026 snapshot, the live test repositories are separate channels under `https://spam.piwo.ovh`: `core` has the twelve programs of the base system as binaries; `dev` has newer releases, the C library, `slopcc`, `slopfetch` and `slopmatrix`, most of them also as recipes; `extra` and `community` are empty. Packages are signed by an owner on their own computer, except those of `slophello`, which its CI signs. This is test infrastructure, not a production trust root, and the cryptography has not had an independent review. The former `main` channel was withdrawn.
+The repositories are separate channels under `https://spam.piwo.ovh`: `core` has the programs of the base system, `slopcc` and `slopgfx` as binaries; `dev` has the newest releases, the C library, `slopcc`, `slopfetch` and `slopmatrix`, most of them also as recipes; `extra` has `slopfetch`; `community` is empty. Packages are signed by an owner on their own computer, except those of `slophello`, which its CI signs. This is test infrastructure, not a production trust root, and the cryptography has not had an independent review. The former `main` channel was withdrawn.
 
 ## Before adding a source
 
 1. Check `spam repo list`. Repositories are used in the order they were added. The first one containing a package name determines the source for that name. A later source may contain a newer version and still not be selected.
 2. Obtain the full SHA-256 digest of version 1 `root` metadata from the operator and confirm it over an independent, trusted channel. Do not confuse it with a `.slpkg` archive checksum or a package publisher key.
-3. For HTTPS, prepare a PEM file containing the proper CA certificate. Slopinux does not ship a default CA bundle. Check the clock (`date`) and [[slopnet#connection-diagnostics|DNS and TCP connectivity]].
+3. For HTTPS, prepare a PEM file containing the proper CA certificate. Slopinux does not ship a bundle of certificates. An installed system has only the one that `https://spam.piwo.ovh` needs, in `/etc/slop/gts-root-r4.pem`. Check the clock (`date`) and [[slopnet#connection-diagnostics|DNS and TCP connectivity]].
 
-> The example disk and Live in this wiki boot with `-nic none`. Downloading over a network requires an image that has `spam`, a working network card driver, network configuration, and the CA file in the guest all at once. Adding a QEMU network card alone does not provide a CA file.
+> An [[installation|installed system]] has all that a download needs: `spam`, the drivers of [[hardware|many network cards]], an address by DHCP and the certificate. It also adds `core` by itself at the first connection. [[live|Live]] starts without a network card in the examples of this wiki, and it does not have the certificate.
 
 ## Local source
 
@@ -33,11 +33,11 @@ https://spam.piwo.ovh/dev
 c0254defa77f37ade7dad314b0b9c920fba4cd34678e47c3a66a501711fb5fc1
 ```
 
-If the confirmed digest matches and you already have the proper CA certificate in `~/gts-root-r4.pem`, you can run this as a regular account:
+If the confirmed digest matches, run this on an installed system, as `root` for the whole system or with your own account for yourself:
 
 ```sh
 digest=c0254defa77f37ade7dad314b0b9c920fba4cd34678e47c3a66a501711fb5fc1
-spam repo add dev https://spam.piwo.ovh/dev --root-sha256 "$digest" --ca ~/gts-root-r4.pem
+spam repo add dev https://spam.piwo.ovh/dev --root-sha256 "$digest" --ca /etc/slop/gts-root-r4.pem
 spam repo list
 ```
 
